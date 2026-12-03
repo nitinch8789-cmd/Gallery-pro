@@ -22,6 +22,6 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "Gallery"
+rootProject.name = "Gallery Pro"
 include(":app")
 include(":baselineprofile")
