@@ -17,7 +17,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.dot.gallery"
+        applicationId = "com.nitin.gallerypro"
         minSdk = 30
         targetSdk = 34
         versionCode = 20021
@@ -37,16 +37,16 @@ android {
             buildConfigField("String", "MAPS_TOKEN", getApiKey())
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            manifestPlaceholders["appProvider"] = "com.dot.gallery.debug.media_provider"
+            manifestPlaceholders["appProvider"] = "com.nitin.gallerypro.debug.media_provider"
             buildConfigField(
                 "String",
                 "CONTENT_AUTHORITY",
-                "\"com.dot.gallery.debug.media_provider\""
+                "\"com.nitin.gallerypro.debug.media_provider\""
             )
         }
         getByName("release") {
             manifestPlaceholders += mapOf(
-                "appProvider" to "com.dot.gallery.media_provider"
+                "appProvider" to "com.nitin.gallerypro.media_provider"
             )
             isMinifyEnabled = true
             isShrinkResources = true
@@ -58,7 +58,7 @@ android {
             )
             signingConfig = signingConfigs.getByName("debug")
             buildConfigField("String", "MAPS_TOKEN", getApiKey())
-            buildConfigField("String", "CONTENT_AUTHORITY", "\"com.dot.gallery.media_provider\"")
+            buildConfigField("String", "CONTENT_AUTHORITY", "\"com.nitin.gallerypro.media_provider\"")
         }
         create("staging") {
             initWith(getByName("release"))
@@ -66,11 +66,11 @@ android {
             isShrinkResources = false
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            manifestPlaceholders["appProvider"] = "com.dot.staging.debug.media_provider"
+            manifestPlaceholders["appProvider"] = "com.nitin.gallerypro.staging.media_provider"
             buildConfigField(
                 "String",
                 "CONTENT_AUTHORITY",
-                "\"com.dot.staging.debug.media_provider\""
+                "\"com.nitin.gallerypro.staging.media_provider\""
             )
         }
     }
