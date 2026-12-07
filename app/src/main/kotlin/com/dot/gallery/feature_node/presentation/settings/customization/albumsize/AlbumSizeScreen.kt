@@ -194,7 +194,7 @@ private fun FakeAlbumComponent(album: Album) {
             maxLines = 1,
             fontSizeRange = FontSizeRange(
                 min = 8.sp,
-                max = 16.sp
+                max = 13.sp
             )
         )
         AutoResizeText(
