@@ -6,6 +6,7 @@
 package com.dot.gallery.feature_node.presentation.albums
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -42,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -84,31 +87,57 @@ fun AlbumsScreen(
 
     Scaffold(
         topBar = {
-            MainSearchBar(
-                bottomPadding = paddingValues.calculateBottomPadding(),
-                navigate = navigate,
-                toggleNavbar = toggleNavbar,
-                isScrolling = isScrolling,
-                activeState = searchBarActive
-            ) {
+            if (searchBarActive.value) {
+                MainSearchBar(
+                    bottomPadding = paddingValues.calculateBottomPadding(),
+                    navigate = navigate,
+                    toggleNavbar = toggleNavbar,
+                    isScrolling = isScrolling,
+                    activeState = searchBarActive
+                )
+            } else {
                 var expandedDropdown by remember { mutableStateOf(false) }
-                IconButton(onClick = { expandedDropdown = !expandedDropdown }) {
-                    Icon(
-                        imageVector = Icons.Outlined.MoreVert,
-                        contentDescription = stringResource(R.string.drop_down_cd)
-                    )
-                }
-                DropdownMenu(
-                    expanded = expandedDropdown,
-                    onDismissRequest = { expandedDropdown = false }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(id = R.string.settings_title)) },
-                        onClick = {
-                            expandedDropdown = false
-                            navigate(Screen.SettingsScreen.route)
-                        }
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Color(0xFFF4EEFF),
+                        fontWeight = FontWeight.SemiBold
                     )
+                    IconButton(onClick = { searchBarActive.value = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = stringResource(R.string.searchbar_title),
+                            tint = Color(0xFFD0BCFF)
+                        )
+                    }
+                    Box {
+                        IconButton(onClick = { expandedDropdown = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.MoreVert,
+                                contentDescription = stringResource(R.string.drop_down_cd),
+                                tint = Color(0xFFD0BCFF)
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = expandedDropdown,
+                            onDismissRequest = { expandedDropdown = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(text = stringResource(id = R.string.settings_title)) },
+                                onClick = {
+                                    expandedDropdown = false
+                                    navigate(Screen.SettingsScreen.route)
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
