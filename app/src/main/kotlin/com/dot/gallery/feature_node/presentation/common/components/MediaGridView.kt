@@ -197,13 +197,13 @@ fun MediaGridView(
                                 onItemLongClick = {
                                     if (allowSelection) {
                                         view.vibrate()
-                                        toggleSelection(mediaIndexById[it.id] ?: return@MediaComponent)
+                                        mediaIndexById[it.id]?.let(toggleSelection)
                                     }
                                 },
                                 onItemClick = {
                                     if (selectionState.value && allowSelection) {
                                         view.vibrate()
-                                        toggleSelection(mediaState.media.indexOf(it))
+                                        mediaIndexById[it.id]?.let(toggleSelection)
                                     } else onMediaClick(it)
                                 }
                             )
