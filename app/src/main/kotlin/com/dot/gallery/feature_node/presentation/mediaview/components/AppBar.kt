@@ -8,6 +8,7 @@ package com.dot.gallery.feature_node.presentation.mediaview.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -54,9 +56,13 @@ fun MediaViewAppBar(
         Row(
             modifier = Modifier
                 .background(
-                    Brush.verticalGradient(
-                        colors = listOf(BlackScrim, Color.Transparent)
-                    )
+                    color = Color(0xB817131F),
+                    shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+                )
+                .border(
+                    width = 1.dp,
+                    color = Color(0x35D0BCFF),
+                    shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
                 )
                 .padding(top = paddingValues.calculateTopPadding())
                 .padding(start = 5.dp, end = if (showInfo) 8.dp else 16.dp)
