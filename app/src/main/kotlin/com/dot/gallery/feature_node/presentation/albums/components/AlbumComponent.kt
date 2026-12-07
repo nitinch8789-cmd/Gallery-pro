@@ -117,7 +117,7 @@ fun AlbumImage(
             .size(Dp(albumSize))
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                color = androidx.compose.ui.graphics.Color(0x45D0BCFF),
                 shape = RoundedCornerShape(cornerRadius)
             )
             .clip(RoundedCornerShape(cornerRadius))
