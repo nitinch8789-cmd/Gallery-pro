@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -100,7 +101,13 @@ fun MediaImage(
         ) {
             GlideImage(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(
+                        width = 0.8.dp,
+                        color = Color(0x35D0BCFF),
+                        shape = RoundedCornerShape(10.dp)
+                    ),
                 model = media.uri,
                 contentDescription = media.label,
                 contentScale = ContentScale.Crop,
