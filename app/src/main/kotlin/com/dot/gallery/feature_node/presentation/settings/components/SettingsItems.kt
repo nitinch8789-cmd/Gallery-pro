@@ -8,6 +8,7 @@ package com.dot.gallery.feature_node.presentation.settings.components
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -185,9 +186,8 @@ fun SettingsItem(
                 .then(paddingModifier)
                 .padding(horizontal = 16.dp)
                 .clip(shape)
-                .background(
-                    color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
-                )
+                .background(color = Color(0xFF111019), shape = shape)
+                .border(width = 1.dp, color = Color(0x35D0BCFF), shape = shape)
                 .then(clickableModifier)
                 .padding(8.dp)
                 .fillMaxWidth()
