@@ -131,9 +131,13 @@ fun BoxScope.MediaViewBottomBar(
         Row(
             modifier = Modifier
                 .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, BlackScrim)
-                    )
+                    color = Color(0xD9161320),
+                    shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+                )
+                .border(
+                    width = 1.dp,
+                    color = Color(0x35D0BCFF),
+                    shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
                 )
                 .padding(
                     top = 24.dp,
