@@ -92,7 +92,7 @@ private val DarkColors = darkColorScheme(
 fun GalleryTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val forceThemeValue by rememberForceTheme()
@@ -118,7 +118,8 @@ fun GalleryTheme(
     }
     if (forcedDarkTheme && isAmoledMode) {
         colorScheme = colorScheme.copy(
-            surface = Color.Black,
+            surface = Color(0xFF09080D),
+            surfaceVariant = Color(0xFF17131F),
             inverseSurface = Color.White,
             background = Color.Black
         )
