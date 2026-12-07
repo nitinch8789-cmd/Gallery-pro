@@ -18,7 +18,8 @@ import kotlinx.coroutines.withContext
 
 suspend fun ContentResolver.getAlbums(query: Query = Query.AlbumQuery(), mediaOrder: MediaOrder = MediaOrder.Date(OrderType.Descending)): List<Album> {
     return withContext(Dispatchers.IO) {
-        val albums = ArrayList<Album>()
+        // Bucket ID lookup is O(1), avoiding repeated linear scans for every media row.
+        val albumsById = LinkedHashMap<Long, Album>()
         val bundle = query.bundle ?: Bundle()
         val albumQuery = query.copy(
             bundle = bundle.apply {
@@ -46,17 +47,21 @@ suspend fun ContentResolver.getAlbums(query: Query = Query.AlbumQuery(), mediaOr
                         getString(getColumnIndexOrThrow(MediaStore.Images.Media.DATA))
                     val thumbnailDate =
                         getLong(getColumnIndexOrThrow(MediaStore.Images.Media.DATE_MODIFIED))
-                    val album =
-                        Album(id, label ?: Build.MODEL, thumbnailPath, thumbnailDate, count = 1)
-                    val currentAlbum = albums.find { albm -> albm.id == id }
-                    if (currentAlbum == null)
-                        albums.add(album)
-                    else {
-                        val i = albums.indexOf(currentAlbum)
-                        albums[i].count++
-                        if (albums[i].timestamp <= thumbnailDate) {
-                            album.count = albums[i].count
-                            albums[i] = album
+                    val currentAlbum = albumsById[id]
+                    if (currentAlbum == null) {
+                        albumsById[id] = Album(
+                            id, label ?: Build.MODEL, thumbnailPath, thumbnailDate, count = 1
+                        )
+                    } else {
+                        currentAlbum.count++
+                        if (currentAlbum.timestamp <= thumbnailDate) {
+                            albumsById[id] = Album(
+                                id,
+                                label ?: Build.MODEL,
+                                thumbnailPath,
+                                thumbnailDate,
+                                count = currentAlbum.count
+                            )
                         }
                     }
 
@@ -67,6 +72,6 @@ suspend fun ContentResolver.getAlbums(query: Query = Query.AlbumQuery(), mediaOr
             }
             close()
         }
-        return@withContext mediaOrder.sortAlbums(albums)
+        return@withContext mediaOrder.sortAlbums(albumsById.values.toList())
     }
 }
