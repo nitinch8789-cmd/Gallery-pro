@@ -53,6 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dot.gallery.R
 import com.dot.gallery.core.Settings.Album.rememberAlbumSize
+import com.dot.gallery.core.Settings.Album.rememberAlbumCardRadius
+import com.dot.gallery.core.Settings.Album.rememberAlbumImageRadius
+import com.dot.gallery.core.Settings.Album.rememberAlbumGridSpacing
 import com.dot.gallery.core.presentation.components.DragHandle
 import com.dot.gallery.core.presentation.components.util.AutoResizeText
 import com.dot.gallery.core.presentation.components.util.FontSizeRange
@@ -102,6 +105,9 @@ fun AlbumSizeScreen(
     )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = bottomSheetState)
     var albumSize by rememberAlbumSize()
+    var cardRadius by rememberAlbumCardRadius()
+    var imageRadius by rememberAlbumImageRadius()
+    var gridSpacing by rememberAlbumGridSpacing()
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
         sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -110,52 +116,26 @@ fun AlbumSizeScreen(
         sheetPeekHeight = 64.dp,
         sheetDragHandle = { DragHandle() },
         sheetContent = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 48.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.change_album_size),
-                    style = MaterialTheme.typography.titleMedium
-                )
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.height(32.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(text = stringResource(R.string.change_album_size), style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(
-                        onClick = { albumSize = 178f },
+                        onClick = { albumSize = 178f; cardRadius = 22f; imageRadius = 16f; gridSpacing = 8f },
                         border = null,
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                    ) {
-                        Text(text = stringResource(R.string.reset))
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    val albumSizeStripped = remember(albumSize) { albumSize.toString().removeSuffix(".0") }
-                    Text(
-                        text = stringResource(R.string.size_dp, albumSizeStripped),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier
-                            .background(
-                                color = MaterialTheme.colorScheme.primary,
-                                shape = RoundedCornerShape(100)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) { Text(text = stringResource(R.string.reset)) }
                 }
+                CustomizationSlider("Album tile width", albumSize, "${albumSize.roundToInt()} dp", 60f..300f) { albumSize = it.roundToInt().toFloat() }
+                CustomizationSlider("Card corner radius", cardRadius, "${cardRadius.roundToInt()} dp", 8f..36f) { cardRadius = it.roundToInt().toFloat() }
+                CustomizationSlider("Thumbnail corner radius", imageRadius, "${imageRadius.roundToInt()} dp", 4f..32f) { imageRadius = it.roundToInt().toFloat() }
+                CustomizationSlider("Grid spacing", gridSpacing, "${gridSpacing.roundToInt()} dp", 0f..24f) { gridSpacing = it.roundToInt().toFloat() }
             }
-            Slider(
-                value = albumSize,
-                onValueChange = { albumSize = it.roundToInt().toFloat() },
-                valueRange = 60f..300f,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 64.dp)
-            )
         },
         topBar = {
             TopAppBar(
@@ -260,4 +240,24 @@ private fun FakeAlbumImage(album: Album) {
         contentDescription = album.label,
         contentScale = ContentScale.Crop,
     )
+}
+@Composable
+private fun CustomizationSlider(
+    title: String,
+    value: Float,
+    valueLabel: String,
+    range: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = title, style = MaterialTheme.typography.bodyMedium)
+            Text(text = valueLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
+        Slider(value = value, onValueChange = onValueChange, valueRange = range)
+    }
 }
