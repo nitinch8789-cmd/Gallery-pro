@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,14 +20,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.R
@@ -96,20 +90,38 @@ fun AlbumsScreen(
                     activeState = searchBarActive
                 )
             } else {
-                var expandedDropdown by remember { mutableStateOf(false) }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                        .padding(start = 22.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
+                    Row(
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = Color(0xFFF4EEFF),
-                        fontWeight = FontWeight.SemiBold
-                    )
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Gallery",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color(0xFFF7F2FF),
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.4.sp
+                        )
+                        Text(
+                            text = "PRO",
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .background(
+                                    color = Color(0xFF2A203B),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                            color = Color(0xFFD0BCFF),
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                     IconButton(onClick = { searchBarActive.value = true }) {
                         Icon(
                             imageVector = Icons.Outlined.Search,
@@ -117,26 +129,12 @@ fun AlbumsScreen(
                             tint = Color(0xFFD0BCFF)
                         )
                     }
-                    Box {
-                        IconButton(onClick = { expandedDropdown = true }) {
-                            Icon(
-                                imageVector = Icons.Outlined.MoreVert,
-                                contentDescription = stringResource(R.string.drop_down_cd),
-                                tint = Color(0xFFD0BCFF)
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = expandedDropdown,
-                            onDismissRequest = { expandedDropdown = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(text = stringResource(id = R.string.settings_title)) },
-                                onClick = {
-                                    expandedDropdown = false
-                                    navigate(Screen.SettingsScreen.route)
-                                }
-                            )
-                        }
+                    IconButton(onClick = { navigate(Screen.SettingsScreen.route) }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = stringResource(R.string.settings_title),
+                            tint = Color(0xFFD0BCFF)
+                        )
                     }
                 }
             }
@@ -155,51 +153,6 @@ fun AlbumsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            navigate(Screen.TrashedScreen.route)
-                        },
-                        colors = ButtonDefaults.filledTonalButtonColors()
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.DeleteOutline,
-                            contentDescription = stringResource(id = R.string.trash)
-                        )
-                        Spacer(modifier = Modifier.size(8.dp))
-                        Text(
-                            text = stringResource(id = R.string.trash)
-                        )
-                    }
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            navigate(Screen.FavoriteScreen.route)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiary,
-                            contentColor = MaterialTheme.colorScheme.onTertiary
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.FavoriteBorder,
-                            contentDescription = stringResource(id = R.string.favorites)
-                        )
-                        Spacer(modifier = Modifier.size(8.dp))
-                        Text(
-                            text = stringResource(id = R.string.favorites)
-                        )
-                    }
-                }
-            }
             if (pinnedState.albums.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column {
