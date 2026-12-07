@@ -15,34 +15,33 @@ import com.bumptech.glide.load.engine.cache.MemorySizeCalculator
 import com.bumptech.glide.load.engine.executor.GlideExecutor
 import com.bumptech.glide.module.AppGlideModule
 import com.bumptech.glide.request.RequestOptions
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @GlideModule
 class GalleryGlideModule : AppGlideModule() {
     override fun applyOptions(context: Context, builder: GlideBuilder) {
-        CoroutineScope(Dispatchers.Main).launch {
-            builder.setDefaultRequestOptions(
-                RequestOptions().diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+        // Configure Glide synchronously. Launching configuration on Main can race
+        // with Glide initialization and leave requests using default settings.
+        builder.setDefaultRequestOptions(
+            RequestOptions().diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+        )
+
+        val memoryCalculator = MemorySizeCalculator.Builder(context)
+            .setMemoryCacheScreens(2f)
+            .build()
+        builder.setMemoryCache(
+            LruResourceCache(memoryCalculator.memoryCacheSize.toLong())
+        )
+        builder.setDiskCache(
+            DiskLruCacheFactory(
+                "${context.cacheDir}/image_cache",
+                150L * 1024L * 1024L
             )
-            val memoryCalculator = MemorySizeCalculator.Builder(context)
-                .setMemoryCacheScreens(80f)
+        )
+        builder.setIsActiveResourceRetentionAllowed(true)
+        builder.setSourceExecutor(
+            GlideExecutor.newSourceBuilder()
+                .setThreadCount(2)
                 .build()
-            builder.setMemoryCache(LruResourceCache(memoryCalculator.memoryCacheSize.toLong()))
-            builder.setDiskCache(
-                DiskLruCacheFactory(
-                    "${context.cacheDir}/image_cache",
-                    150 * 1024 * 1024
-                )
-            )
-            builder.setIsActiveResourceRetentionAllowed(true)
-            builder.setSourceExecutor(
-                GlideExecutor
-                    .newSourceBuilder()
-                    .setThreadCount(GlideExecutor.calculateBestThreadCount())
-                    .build()
-            )
-        }
+        )
     }
 }
