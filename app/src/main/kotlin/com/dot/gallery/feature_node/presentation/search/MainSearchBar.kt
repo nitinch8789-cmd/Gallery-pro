@@ -148,7 +148,8 @@ fun MainSearchBar(
                 }
             },
             colors = SearchBarDefaults.colors(
-                dividerColor = Color.Transparent
+                containerColor = Color(0xFF17131F),
+                dividerColor = Color(0x35D0BCFF)
             )
         ) {
             /**
