@@ -6,6 +6,10 @@
 package com.dot.gallery.feature_node.presentation.albums
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,51 +96,68 @@ fun AlbumsScreen(
                     activeState = searchBarActive
                 )
             } else {
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 22.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .statusBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Row(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .background(
+                                color = Color(0xD9161320),
+                                shape = RoundedCornerShape(30.dp)
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = Color(0x55D0BCFF),
+                                shape = RoundedCornerShape(30.dp)
+                            )
+                            .clip(RoundedCornerShape(30.dp))
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Gallery",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = Color(0xFFF7F2FF),
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.4.sp
-                        )
-                        Text(
-                            text = "PRO",
-                            modifier = Modifier
-                                .padding(start = 8.dp)
-                                .background(
-                                    color = Color(0xFF2A203B),
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                                .padding(horizontal = 8.dp, vertical = 5.dp),
-                            color = Color(0xFFD0BCFF),
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.2.sp,
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                    IconButton(onClick = { searchBarActive.value = true }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Search,
-                            contentDescription = stringResource(R.string.searchbar_title),
-                            tint = Color(0xFFD0BCFF)
-                        )
-                    }
-                    IconButton(onClick = { navigate(Screen.SettingsScreen.route) }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = stringResource(R.string.settings_title),
-                            tint = Color(0xFFD0BCFF)
-                        )
+                        IconButton(onClick = { searchBarActive.value = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Search,
+                                contentDescription = stringResource(R.string.searchbar_title),
+                                tint = Color(0xFFD0BCFF)
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        ) {
+                            Text(
+                                text = "Gallery",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color(0xFFF7F2FF),
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 0.2.sp
+                            )
+                            Text(
+                                text = "PRO",
+                                modifier = Modifier
+                                    .padding(start = 7.dp)
+                                    .background(
+                                        color = Color(0xFF2A203B),
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                                color = Color(0xFFD0BCFF),
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                        IconButton(onClick = { navigate(Screen.SettingsScreen.route) }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Settings,
+                                contentDescription = stringResource(R.string.settings_title),
+                                tint = Color(0xFFD0BCFF)
+                            )
+                        }
                     }
                 }
             }
