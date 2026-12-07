@@ -41,6 +41,8 @@ import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.dot.gallery.R
 import com.dot.gallery.core.Settings.Album.rememberAlbumSize
+import com.dot.gallery.core.Settings.Album.rememberAlbumCardRadius
+import com.dot.gallery.core.Settings.Album.rememberAlbumImageRadius
 import com.dot.gallery.core.presentation.components.util.AutoResizeText
 import com.dot.gallery.core.presentation.components.util.FontSizeRange
 import com.dot.gallery.feature_node.domain.model.Album
@@ -54,14 +56,15 @@ fun AlbumComponent(
     onTogglePinClick: (Album) -> Unit
 ) {
     val showDropDown = remember { mutableStateOf(false) }
+    val cardRadius by rememberAlbumCardRadius()
     val pinTitle =
         if (album.isPinned) stringResource(R.string.unpin) else stringResource(R.string.pin)
     Column(
         modifier = Modifier
             .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(cardRadius.dp))
             .background(Color(0xFF111019))
-            .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(22.dp))
+            .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(cardRadius.dp))
             .padding(8.dp),
     ) {
         AlbumImage(album = album, onItemClick) {
@@ -114,7 +117,8 @@ fun AlbumImage(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed = interactionSource.collectIsPressedAsState()
-    val radius = if (isPressed.value) 32.dp else 16.dp
+    val imageRadius by rememberAlbumImageRadius()
+    val radius = if (isPressed.value) (imageRadius + 8f).dp else imageRadius.dp
     val cornerRadius by animateDpAsState(targetValue = radius, label = "cornerRadius")
     val view = LocalView.current
     val albumSize by rememberAlbumSize()
