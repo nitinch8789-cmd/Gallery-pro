@@ -157,15 +157,15 @@ fun AlbumSizeScreen(
         content = {
             LazyVerticalGrid(
                 modifier = Modifier
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = gridSpacing.dp)
                     .fillMaxSize(),
                 columns = GridCells.Adaptive(Dp(albumSize)),
                 contentPadding = PaddingValues(
                     top = it.calculateTopPadding() + 16.dp,
                     bottom = it.calculateBottomPadding() + 16.dp + 64.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(gridSpacing.dp),
+                horizontalArrangement = Arrangement.spacedBy(gridSpacing.dp)
             ) {
                 items(
                     items = fakeAlbums,
@@ -219,6 +219,7 @@ private fun FakeAlbumComponent(album: Album) {
 @Composable
 private fun FakeAlbumImage(album: Album) {
     val albumSize by rememberAlbumSize()
+    val imageRadius by rememberAlbumImageRadius()
     val imageId = when (album.id) {
         1L -> R.drawable.image_sample_1
         2L -> R.drawable.image_sample_2
@@ -233,9 +234,9 @@ private fun FakeAlbumImage(album: Album) {
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(imageRadius.dp)
             )
-            .clip(RoundedCornerShape(16.dp)),
+            .clip(RoundedCornerShape(imageRadius.dp)),
         painter = painterResource(id = imageId),
         contentDescription = album.label,
         contentScale = ContentScale.Crop,
