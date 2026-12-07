@@ -77,9 +77,10 @@ fun AlbumComponent(
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
             fontSizeRange = FontSizeRange(
-                min = 10.sp,
-                max = 16.sp
+                min = 9.sp,
+                max = 13.sp
             )
         )
         AutoResizeText(
