@@ -57,11 +57,9 @@ fun NavigationComp(
     val searchBarActive = rememberSaveable {
         mutableStateOf(false)
     }
-    val bottomNavEntries = rememberNavigationItems()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     navBackStackEntry?.destination?.route?.let {
-        val shouldDisplayBottomBar = bottomNavEntries.find { item -> item.route == it && !searchBarActive.value } != null
-        bottomBarState.value = shouldDisplayBottomBar
+        bottomBarState.value = false
         systemBarFollowThemeState.value = !it.contains(Screen.MediaViewScreen.route)
     }
     val navPipe = hiltViewModel<ChanneledViewModel>()
