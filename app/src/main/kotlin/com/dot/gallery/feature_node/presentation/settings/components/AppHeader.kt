@@ -6,6 +6,7 @@
 package com.dot.gallery.feature_node.presentation.settings.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,9 +62,10 @@ fun SettingsAppHeader() {
         modifier = Modifier
             .padding(all = 16.dp)
             .background(
-                color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
+                color = Color(0xFF111019),
                 shape = RoundedCornerShape(24.dp)
             )
+            .border(width = 1.dp, color = Color(0x45D0BCFF), shape = RoundedCornerShape(24.dp))
             .padding(all = 24.dp)
             .fillMaxWidth()
     ) {
