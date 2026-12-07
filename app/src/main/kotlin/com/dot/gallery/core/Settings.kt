@@ -39,6 +39,21 @@ object Settings {
         @Composable
         fun rememberAlbumSize() =
             rememberPreference(key = ALBUM_SIZE, defaultValue = Dimens.Album.size.value)
+
+        private val ALBUM_CARD_RADIUS = floatPreferencesKey("album_card_radius")
+        @Composable
+        fun rememberAlbumCardRadius() =
+            rememberPreference(key = ALBUM_CARD_RADIUS, defaultValue = 22f)
+
+        private val ALBUM_IMAGE_RADIUS = floatPreferencesKey("album_image_radius")
+        @Composable
+        fun rememberAlbumImageRadius() =
+            rememberPreference(key = ALBUM_IMAGE_RADIUS, defaultValue = 16f)
+
+        private val ALBUM_GRID_SPACING = floatPreferencesKey("album_grid_spacing")
+        @Composable
+        fun rememberAlbumGridSpacing() =
+            rememberPreference(key = ALBUM_GRID_SPACING, defaultValue = 8f)
     }
 
     object Glide {
