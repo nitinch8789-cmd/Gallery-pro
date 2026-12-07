@@ -8,6 +8,7 @@ package com.dot.gallery.feature_node.presentation.albums.components
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -27,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
@@ -55,7 +57,12 @@ fun AlbumComponent(
     val pinTitle =
         if (album.isPinned) stringResource(R.string.unpin) else stringResource(R.string.pin)
     Column(
-        modifier = Modifier.padding(horizontal = 8.dp),
+        modifier = Modifier
+            .padding(horizontal = 8.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF111019))
+            .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(22.dp))
+            .padding(8.dp),
     ) {
         AlbumImage(album = album, onItemClick) {
             showDropDown.value = !showDropDown.value
@@ -117,7 +124,7 @@ fun AlbumImage(
             .size(Dp(albumSize))
             .border(
                 width = 1.dp,
-                color = androidx.compose.ui.graphics.Color(0x45D0BCFF),
+                color = Color(0x45D0BCFF),
                 shape = RoundedCornerShape(cornerRadius)
             )
             .clip(RoundedCornerShape(cornerRadius))
