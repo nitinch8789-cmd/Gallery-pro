@@ -53,15 +53,9 @@ import com.dot.gallery.feature_node.presentation.util.Screen
 
 @Composable
 fun rememberNavigationItems(): List<NavigationItem> {
-    val timelineTitle = stringResource(R.string.nav_timeline)
     val albumsTitle = stringResource(R.string.nav_albums)
     return remember {
         listOf(
-            NavigationItem(
-                name = timelineTitle,
-                route = Screen.TimelineScreen.route,
-                icon = Icons.Outlined.Photo,
-            ),
             NavigationItem(
                 name = albumsTitle,
                 route = Screen.AlbumsScreen.route,
