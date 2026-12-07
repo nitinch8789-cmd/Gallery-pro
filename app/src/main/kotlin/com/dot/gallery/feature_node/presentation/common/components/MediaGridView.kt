@@ -87,6 +87,10 @@ fun MediaGridView(
     val mappedData =
         if (showMonthlyHeader) mediaState.mappedMediaWithMonthly else mediaState.mappedMedia
 
+    val mediaIndexById = remember(mediaState.media) {
+        mediaState.media.mapIndexed { index, media -> media.id to index }.toMap()
+    }
+
     /** Glide Preloading **/
     val preloadingData = rememberGlidePreloadingData(
         data = mediaState.media,
@@ -182,7 +186,7 @@ fun MediaGridView(
                         }
 
                         is MediaItem.MediaViewItem -> {
-                            val mediaIndex = mediaState.media.indexOf(item.media).coerceAtLeast(0)
+                            val mediaIndex = mediaIndexById[item.media.id] ?: 0
                             val (media, preloadRequestBuilder) = preloadingData[mediaIndex]
                             val view = LocalView.current
                             MediaComponent(
@@ -193,7 +197,7 @@ fun MediaGridView(
                                 onItemLongClick = {
                                     if (allowSelection) {
                                         view.vibrate()
-                                        toggleSelection(mediaState.media.indexOf(it))
+                                        toggleSelection(mediaIndexById[it.id] ?: return@MediaComponent)
                                     }
                                 },
                                 onItemClick = {
@@ -212,7 +216,7 @@ fun MediaGridView(
                     key = { it.toString() },
                     contentType = { it.mimeType }
                 ) { origMedia ->
-                    val mediaIndex = mediaState.media.indexOf(origMedia).coerceAtLeast(0)
+                    val mediaIndex = mediaIndexById[origMedia.id] ?: 0
                     val (media, preloadRequestBuilder) = preloadingData[mediaIndex]
                     val view = LocalView.current
                     MediaComponent(
