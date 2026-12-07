@@ -73,7 +73,7 @@ fun NavigationComp(
 
     NavHost(
         navController = navController,
-        startDestination = Screen.TimelineScreen.route
+        startDestination = Screen.AlbumsScreen.route
     ) {
         composable(
             route = Screen.TimelineScreen.route,
