@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.bumptech.glide.load.DecodeFormat
 import com.dot.gallery.R
 import com.dot.gallery.core.Settings.Album.rememberAlbumSize
 import com.dot.gallery.core.Settings.Album.rememberAlbumCardRadius
@@ -123,6 +125,7 @@ fun AlbumImage(
     val cornerRadius by animateDpAsState(targetValue = radius, label = "cornerRadius")
     val view = LocalView.current
     val albumSize by rememberAlbumSize()
+    val imageSizePx = (albumSize * LocalDensity.current.density).toInt().coerceAtLeast(1)
     GlideImage(
         modifier = Modifier
             .aspectRatio(1f)
@@ -145,5 +148,8 @@ fun AlbumImage(
         model = File(album.pathToThumbnail),
         contentDescription = album.label,
         contentScale = ContentScale.Crop,
-    )
+    ) {
+        it.override(imageSizePx)
+            .format(DecodeFormat.PREFER_RGB_565)
+    }
 }
