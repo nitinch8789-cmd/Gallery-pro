@@ -91,7 +91,7 @@ fun AlbumsScreen(
                 MainSearchBar(
                     bottomPadding = paddingValues.calculateBottomPadding(),
                     navigate = navigate,
-                    toggleNavbar = toggleNavbar,
+                    toggleNavbar = { toggleNavbar(false) },
                     isScrolling = isScrolling,
                     activeState = searchBarActive
                 )
