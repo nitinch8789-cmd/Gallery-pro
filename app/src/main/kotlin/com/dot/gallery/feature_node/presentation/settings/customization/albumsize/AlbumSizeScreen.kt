@@ -59,6 +59,7 @@ import com.dot.gallery.core.Settings.Album.rememberAlbumGridSpacing
 import com.dot.gallery.core.Settings.Album.rememberAlbumCardPadding
 import com.dot.gallery.core.Settings.Album.rememberAlbumTitleSize
 import com.dot.gallery.core.Settings.Album.rememberAlbumImageRatio
+import com.dot.gallery.core.Settings.Album.rememberAlbumCardBottomPadding
 import com.dot.gallery.core.presentation.components.DragHandle
 import com.dot.gallery.core.presentation.components.util.AutoResizeText
 import com.dot.gallery.core.presentation.components.util.FontSizeRange
@@ -72,34 +73,10 @@ fun AlbumSizeScreen(
 ) {
     val fakeAlbums = remember {
         listOf(
-            Album(
-                id = 1,
-                label = "Camera",
-                pathToThumbnail = "",
-                timestamp = 10,
-                count = 14
-            ),
-            Album(
-                id = 2,
-                label = "Screenshots",
-                pathToThumbnail = "",
-                timestamp = 9,
-                count = 27
-            ),
-            Album(
-                id = 3,
-                label = "Pictures",
-                pathToThumbnail = "",
-                timestamp = 8,
-                count = 10
-            ),
-            Album(
-                id = 4,
-                label = "My Album",
-                pathToThumbnail = "",
-                timestamp = 8,
-                count = 104
-            )
+            Album(id = 1, label = "Camera", pathToThumbnail = "", timestamp = 10, count = 14),
+            Album(id = 2, label = "Screenshots", pathToThumbnail = "", timestamp = 9, count = 27),
+            Album(id = 3, label = "Pictures", pathToThumbnail = "", timestamp = 8, count = 10),
+            Album(id = 4, label = "My Album", pathToThumbnail = "", timestamp = 8, count = 104)
         )
     }
     val bottomSheetState = rememberStandardBottomSheetState(
@@ -114,6 +91,7 @@ fun AlbumSizeScreen(
     var cardPadding by rememberAlbumCardPadding()
     var titleSize by rememberAlbumTitleSize()
     var imageRatio by rememberAlbumImageRatio()
+    var bottomPadding by rememberAlbumCardBottomPadding()
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
         sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -132,7 +110,11 @@ fun AlbumSizeScreen(
                 ) {
                     Text(text = stringResource(R.string.change_album_size), style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(
-                        onClick = { albumSize = 178f; cardRadius = 22f; imageRadius = 16f; gridSpacing = 8f; cardPadding = 8f; titleSize = 13f; imageRatio = 1f },
+                        onClick = {
+                            albumSize = 178f; cardRadius = 22f; imageRadius = 16f
+                            gridSpacing = 8f; cardPadding = 8f; titleSize = 13f
+                            imageRatio = 1f; bottomPadding = 0f
+                        },
                         border = null,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                     ) { Text(text = stringResource(R.string.reset)) }
@@ -142,44 +124,30 @@ fun AlbumSizeScreen(
                 CustomizationSlider("Thumbnail corner radius", imageRadius, "${imageRadius.roundToInt()} dp", 4f..32f) { imageRadius = it.roundToInt().toFloat() }
                 CustomizationSlider("Grid spacing", gridSpacing, "${gridSpacing.roundToInt()} dp", 0f..24f) { gridSpacing = it.roundToInt().toFloat() }
                 CustomizationSlider("Card inner spacing", cardPadding, "${cardPadding.roundToInt()} dp", 0f..16f) { cardPadding = it.roundToInt().toFloat() }
+                CustomizationSlider("Card bottom height", bottomPadding, "${bottomPadding.roundToInt()} dp", 0f..32f) { bottomPadding = it.roundToInt().toFloat() }
                 CustomizationSlider("Album name size", titleSize, "${titleSize.roundToInt()} sp", 9f..20f) { titleSize = it.roundToInt().toFloat() }
                 CustomizationSlider("Photo aspect ratio", imageRatio, "${(imageRatio * 100).roundToInt()}%", 0.65f..1.4f) { imageRatio = (it * 100).roundToInt() / 100f }
             }
         },
         topBar = {
             TopAppBar(
-                title = {
-                    Text(text = stringResource(R.string.album_card_size))
-                },
+                title = { Text(text = stringResource(R.string.album_card_size)) },
                 navigationIcon = {
                     IconButton(onClick = { navigateUp() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(
-                                id = R.string.back_cd
-                            )
-                        )
+                        Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(id = R.string.back_cd))
                     }
                 }
             )
         },
         content = {
             LazyVerticalGrid(
-                modifier = Modifier
-                    .padding(horizontal = gridSpacing.dp)
-                    .fillMaxSize(),
+                modifier = Modifier.padding(horizontal = gridSpacing.dp).fillMaxSize(),
                 columns = GridCells.Adaptive(Dp(albumSize)),
-                contentPadding = PaddingValues(
-                    top = it.calculateTopPadding() + 16.dp,
-                    bottom = it.calculateBottomPadding() + 16.dp + 64.dp
-                ),
+                contentPadding = PaddingValues(top = it.calculateTopPadding() + 16.dp, bottom = it.calculateBottomPadding() + 16.dp + 64.dp),
                 verticalArrangement = Arrangement.spacedBy(gridSpacing.dp),
                 horizontalArrangement = Arrangement.spacedBy(gridSpacing.dp)
             ) {
-                items(
-                    items = fakeAlbums,
-                    key = { item -> item.toString() }
-                ) { item ->
+                items(items = fakeAlbums, key = { item -> item.toString() }) { item ->
                     FakeAlbumComponent(album = item)
                 }
             }
@@ -190,25 +158,22 @@ fun AlbumSizeScreen(
 @Composable
 private fun FakeAlbumComponent(album: Album) {
     val cardPadding by rememberAlbumCardPadding()
+    val bottomPadding by rememberAlbumCardBottomPadding()
     val titleSize by rememberAlbumTitleSize()
     Column(
-        modifier = Modifier.padding(horizontal = 8.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(cardPadding.dp),
+        modifier = Modifier.padding(horizontal = 8.dp).clip(RoundedCornerShape(22.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(start = cardPadding.dp, top = cardPadding.dp, end = cardPadding.dp, bottom = (cardPadding + bottomPadding).dp),
     ) {
         FakeAlbumImage(album = album)
         AutoResizeText(
-            modifier = Modifier
-                .padding(top = 5.dp)
-                .padding(horizontal = 8.dp),
+            modifier = Modifier.padding(top = 5.dp).padding(horizontal = 8.dp),
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-            fontSizeRange = FontSizeRange(
-                min = (titleSize - 2f).coerceAtLeast(8f).sp,
-                max = titleSize.sp
-            )
+            fontSizeRange = FontSizeRange(min = (titleSize - 2f).coerceAtLeast(8f).sp, max = titleSize.sp)
         )
-
     }
 }
 
@@ -225,20 +190,15 @@ private fun FakeAlbumImage(album: Album) {
         else -> R.drawable.image_sample_1
     }
     Image(
-        modifier = Modifier
-            .aspectRatio(imageRatio.coerceIn(0.65f, 1.4f))
-            .size(Dp(albumSize))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(imageRadius.dp)
-            )
+        modifier = Modifier.aspectRatio(imageRatio.coerceIn(0.65f, 1.4f)).size(Dp(albumSize))
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = RoundedCornerShape(imageRadius.dp))
             .clip(RoundedCornerShape(imageRadius.dp)),
         painter = painterResource(id = imageId),
         contentDescription = album.label,
         contentScale = ContentScale.Crop,
     )
 }
+
 @Composable
 private fun CustomizationSlider(
     title: String,
