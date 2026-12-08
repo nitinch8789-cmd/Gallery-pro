@@ -78,7 +78,7 @@ fun AlbumsScreen(
     val albumGridSpacing by rememberAlbumGridSpacing()
     val gridState = rememberLazyGridState()
 
-    LaunchedEffect(state.albums, albumSortSetting) {
+    LaunchedEffect(albumSortSetting) {
         val filterOption = filterOptions.first { it.selected }
         filterOption.onClick(filterOption.mediaOrder)
     }
