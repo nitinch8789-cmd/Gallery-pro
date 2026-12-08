@@ -12,7 +12,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
@@ -294,7 +293,7 @@ fun MediaScreen(
                 /** Error State Handling Block **/
                 if (state.error.isNotEmpty())
                     Error(errorMessage = state.error)
-                else if (!state.isLoading && state.media.isEmpty())
+                else if (!displayedState.isLoading && displayedState.media.isEmpty())
                     emptyContent.invoke()
                 /** ************ **/
             }
