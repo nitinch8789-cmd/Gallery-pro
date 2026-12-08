@@ -22,6 +22,15 @@ suspend fun ContentResolver.getMediaFavorite(
         val mediaQuery = MediaQuery().copy(
             bundle = defaultBundle.apply {
                 putInt(MediaStore.QUERY_ARG_MATCH_FAVORITE, MediaStore.MATCH_ONLY)
+                putString(
+                    ContentResolver.QUERY_ARG_SQL_SELECTION,
+                    MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                        MediaStore.MediaColumns.MIME_TYPE + " != ?"
+                )
+                putStringArray(
+                    ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                    arrayOf("image/%", "image/gif")
+                )
             }
         )
         return@withContext mediaOrder.sortMedia(getMedia(mediaQuery))
