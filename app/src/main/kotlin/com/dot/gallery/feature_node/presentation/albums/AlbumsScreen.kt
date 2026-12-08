@@ -79,6 +79,8 @@ fun AlbumsScreen(
     val albumSize by rememberAlbumSize()
     val albumGridHorizontalSpacing by rememberAlbumGridHorizontalSpacing()
     val albumGridVerticalSpacing by rememberAlbumGridVerticalSpacing()
+    val safeHorizontalSpacing = albumGridHorizontalSpacing.coerceAtLeast(0f)
+    val safeVerticalSpacing = albumGridVerticalSpacing.coerceAtLeast(0f)
     val gridState = rememberLazyGridState()
 
     LaunchedEffect(albumSortSetting) {
@@ -170,15 +172,15 @@ fun AlbumsScreen(
         LazyVerticalGrid(
             state = gridState,
             modifier = Modifier
-                .padding(horizontal = albumGridHorizontalSpacing.dp)
+                .padding(horizontal = safeHorizontalSpacing.dp)
                 .fillMaxSize(),
             columns = GridCells.Adaptive(Dp(albumSize)),
             contentPadding = PaddingValues(
                 top = it.calculateTopPadding(),
                 bottom = paddingValues.calculateBottomPadding() + 16.dp + 64.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(albumGridVerticalSpacing.dp),
-            horizontalArrangement = Arrangement.spacedBy(albumGridHorizontalSpacing.dp)
+            verticalArrangement = Arrangement.spacedBy(safeVerticalSpacing.dp),
+            horizontalArrangement = Arrangement.spacedBy(safeHorizontalSpacing.dp)
         ) {
             if (pinnedState.albums.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -219,7 +221,8 @@ fun AlbumsScreen(
                 AlbumComponent(
                     album = item,
                     onItemClick = viewModel.onAlbumClick(navigate),
-                    onTogglePinClick = viewModel.onAlbumLongClick
+                    onTogglePinClick = viewModel.onAlbumLongClick,
+                    horizontalSpacing = albumGridHorizontalSpacing
                 )
             }
         }
