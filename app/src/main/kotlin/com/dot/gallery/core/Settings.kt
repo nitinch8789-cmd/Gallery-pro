@@ -54,6 +54,21 @@ object Settings {
         @Composable
         fun rememberAlbumGridSpacing() =
             rememberPreference(key = ALBUM_GRID_SPACING, defaultValue = 8f)
+
+        private val ALBUM_CARD_PADDING = floatPreferencesKey("album_card_padding")
+        @Composable
+        fun rememberAlbumCardPadding() =
+            rememberPreference(key = ALBUM_CARD_PADDING, defaultValue = 8f)
+
+        private val ALBUM_TITLE_SIZE = floatPreferencesKey("album_title_size")
+        @Composable
+        fun rememberAlbumTitleSize() =
+            rememberPreference(key = ALBUM_TITLE_SIZE, defaultValue = 13f)
+
+        private val ALBUM_IMAGE_RATIO = floatPreferencesKey("album_image_ratio")
+        @Composable
+        fun rememberAlbumImageRatio() =
+            rememberPreference(key = ALBUM_IMAGE_RATIO, defaultValue = 1f)
     }
 
     object Glide {
