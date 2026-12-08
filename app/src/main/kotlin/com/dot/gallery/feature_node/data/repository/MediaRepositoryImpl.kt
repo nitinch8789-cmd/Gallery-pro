@@ -147,8 +147,26 @@ class MediaRepositoryImpl(
     override fun getAlbumsWithMimeType(mimePattern: String): Flow<Resource<List<Album>>> =
         contentResolver.retrieveAlbums {
             val query = Query.AlbumQuery().copy(bundle = Bundle().apply {
-                putString(ContentResolver.QUERY_ARG_SQL_SELECTION, MediaStore.MediaColumns.MIME_TYPE + " LIKE ?")
-                putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(mimePattern))
+                if (mimePattern == "__PHOTOS_EXCLUDING_GIF__") {
+                    putString(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION,
+                        MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " != ?"
+                    )
+                    putStringArray(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                        arrayOf("image/%", "image/gif")
+                    )
+                } else {
+                    putString(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION,
+                        MediaStore.MediaColumns.MIME_TYPE + " LIKE ?"
+                    )
+                    putStringArray(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                        arrayOf(mimePattern)
+                    )
+                }
             })
             it.getAlbums(query, mediaOrder = MediaOrder.Label(OrderType.Ascending)).map { album ->
                 album.copy(isPinned = database.getPinnedDao().albumIsPinned(album.id))
