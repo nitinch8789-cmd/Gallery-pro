@@ -57,7 +57,8 @@ import com.dot.gallery.R
 import com.dot.gallery.core.Settings.Album.rememberAlbumSize
 import com.dot.gallery.core.Settings.Album.rememberAlbumCardRadius
 import com.dot.gallery.core.Settings.Album.rememberAlbumImageRadius
-import com.dot.gallery.core.Settings.Album.rememberAlbumGridSpacing
+import com.dot.gallery.core.Settings.Album.rememberAlbumGridHorizontalSpacing
+import com.dot.gallery.core.Settings.Album.rememberAlbumGridVerticalSpacing
 import com.dot.gallery.core.Settings.Album.rememberAlbumCardPadding
 import com.dot.gallery.core.Settings.Album.rememberAlbumTitleSize
 import com.dot.gallery.core.Settings.Album.rememberAlbumImageRatio
@@ -89,7 +90,8 @@ fun AlbumSizeScreen(
     var albumSize by rememberAlbumSize()
     var cardRadius by rememberAlbumCardRadius()
     var imageRadius by rememberAlbumImageRadius()
-    var gridSpacing by rememberAlbumGridSpacing()
+    var gridHorizontalSpacing by rememberAlbumGridHorizontalSpacing()
+    var gridVerticalSpacing by rememberAlbumGridVerticalSpacing()
     var cardPadding by rememberAlbumCardPadding()
     var titleSize by rememberAlbumTitleSize()
     var imageRatio by rememberAlbumImageRatio()
@@ -114,7 +116,7 @@ fun AlbumSizeScreen(
                     OutlinedButton(
                         onClick = {
                             albumSize = 178f; cardRadius = 22f; imageRadius = 16f
-                            gridSpacing = 8f; cardPadding = 8f; titleSize = 13f
+                            gridHorizontalSpacing = 8f; gridVerticalSpacing = 8f; cardPadding = 8f; titleSize = 13f
                             imageRatio = 1f; bottomPadding = 0f
                         },
                         border = null,
@@ -124,7 +126,8 @@ fun AlbumSizeScreen(
                 CustomizationSlider("Album tile width", albumSize, "${albumSize.roundToInt()} dp", 60f..300f) { albumSize = it.roundToInt().toFloat() }
                 CustomizationSlider("Card corner radius", cardRadius, "${cardRadius.roundToInt()} dp", 8f..36f) { cardRadius = it.roundToInt().toFloat() }
                 CustomizationSlider("Thumbnail corner radius", imageRadius, "${imageRadius.roundToInt()} dp", 4f..32f) { imageRadius = it.roundToInt().toFloat() }
-                CustomizationSlider("Grid spacing", gridSpacing, "${gridSpacing.roundToInt()} dp", 0f..24f) { gridSpacing = it.roundToInt().toFloat() }
+                CustomizationSlider("Grid width spacing", gridHorizontalSpacing, "${gridHorizontalSpacing.roundToInt()} dp", 0f..32f) { gridHorizontalSpacing = it.roundToInt().toFloat() }
+                CustomizationSlider("Grid height spacing", gridVerticalSpacing, "${gridVerticalSpacing.roundToInt()} dp", 0f..32f) { gridVerticalSpacing = it.roundToInt().toFloat() }
                 CustomizationSlider("Card inner spacing", cardPadding, "${cardPadding.roundToInt()} dp", 0f..16f) { cardPadding = it.roundToInt().toFloat() }
                 CustomizationSlider("Card bottom height", bottomPadding, "${bottomPadding.roundToInt()} dp", -32f..32f) { bottomPadding = it.roundToInt().toFloat() }
                 CustomizationSlider("Album name size", titleSize, "${titleSize.roundToInt()} sp", 9f..20f) { titleSize = it.roundToInt().toFloat() }
@@ -143,11 +146,11 @@ fun AlbumSizeScreen(
         },
         content = {
             LazyVerticalGrid(
-                modifier = Modifier.padding(horizontal = gridSpacing.dp).fillMaxSize(),
+                modifier = Modifier.padding(horizontal = gridHorizontalSpacing.dp).fillMaxSize(),
                 columns = GridCells.Adaptive(Dp(albumSize)),
                 contentPadding = PaddingValues(top = it.calculateTopPadding() + 16.dp, bottom = it.calculateBottomPadding() + 16.dp + 64.dp),
-                verticalArrangement = Arrangement.spacedBy(gridSpacing.dp),
-                horizontalArrangement = Arrangement.spacedBy(gridSpacing.dp)
+                verticalArrangement = Arrangement.spacedBy(gridVerticalSpacing.dp),
+                horizontalArrangement = Arrangement.spacedBy(gridHorizontalSpacing.dp)
             ) {
                 items(items = fakeAlbums, key = { item -> item.toString() }) { item ->
                     FakeAlbumComponent(album = item)
