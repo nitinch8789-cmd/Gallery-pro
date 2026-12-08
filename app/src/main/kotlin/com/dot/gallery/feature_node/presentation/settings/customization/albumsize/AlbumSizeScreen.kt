@@ -56,6 +56,9 @@ import com.dot.gallery.core.Settings.Album.rememberAlbumSize
 import com.dot.gallery.core.Settings.Album.rememberAlbumCardRadius
 import com.dot.gallery.core.Settings.Album.rememberAlbumImageRadius
 import com.dot.gallery.core.Settings.Album.rememberAlbumGridSpacing
+import com.dot.gallery.core.Settings.Album.rememberAlbumCardPadding
+import com.dot.gallery.core.Settings.Album.rememberAlbumTitleSize
+import com.dot.gallery.core.Settings.Album.rememberAlbumImageRatio
 import com.dot.gallery.core.presentation.components.DragHandle
 import com.dot.gallery.core.presentation.components.util.AutoResizeText
 import com.dot.gallery.core.presentation.components.util.FontSizeRange
@@ -108,6 +111,9 @@ fun AlbumSizeScreen(
     var cardRadius by rememberAlbumCardRadius()
     var imageRadius by rememberAlbumImageRadius()
     var gridSpacing by rememberAlbumGridSpacing()
+    var cardPadding by rememberAlbumCardPadding()
+    var titleSize by rememberAlbumTitleSize()
+    var imageRatio by rememberAlbumImageRatio()
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
         sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -126,7 +132,7 @@ fun AlbumSizeScreen(
                 ) {
                     Text(text = stringResource(R.string.change_album_size), style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(
-                        onClick = { albumSize = 178f; cardRadius = 22f; imageRadius = 16f; gridSpacing = 8f },
+                        onClick = { albumSize = 178f; cardRadius = 22f; imageRadius = 16f; gridSpacing = 8f; cardPadding = 8f; titleSize = 13f; imageRatio = 1f },
                         border = null,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                     ) { Text(text = stringResource(R.string.reset)) }
@@ -135,6 +141,9 @@ fun AlbumSizeScreen(
                 CustomizationSlider("Card corner radius", cardRadius, "${cardRadius.roundToInt()} dp", 8f..36f) { cardRadius = it.roundToInt().toFloat() }
                 CustomizationSlider("Thumbnail corner radius", imageRadius, "${imageRadius.roundToInt()} dp", 4f..32f) { imageRadius = it.roundToInt().toFloat() }
                 CustomizationSlider("Grid spacing", gridSpacing, "${gridSpacing.roundToInt()} dp", 0f..24f) { gridSpacing = it.roundToInt().toFloat() }
+                CustomizationSlider("Card inner spacing", cardPadding, "${cardPadding.roundToInt()} dp", 0f..16f) { cardPadding = it.roundToInt().toFloat() }
+                CustomizationSlider("Album name size", titleSize, "${titleSize.roundToInt()} sp", 9f..20f) { titleSize = it.roundToInt().toFloat() }
+                CustomizationSlider("Photo aspect ratio", imageRatio, "${(imageRatio * 100).roundToInt()}%", 0.65f..1.4f) { imageRatio = (it * 100).roundToInt() / 100f }
             }
         },
         topBar = {
@@ -180,39 +189,26 @@ fun AlbumSizeScreen(
 
 @Composable
 private fun FakeAlbumComponent(album: Album) {
+    val cardPadding by rememberAlbumCardPadding()
+    val titleSize by rememberAlbumTitleSize()
     Column(
-        modifier = Modifier.padding(horizontal = 8.dp),
+        modifier = Modifier.padding(horizontal = 8.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(cardPadding.dp),
     ) {
         FakeAlbumImage(album = album)
         AutoResizeText(
             modifier = Modifier
-                .padding(top = 12.dp)
-                .padding(horizontal = 16.dp),
+                .padding(top = 5.dp)
+                .padding(horizontal = 8.dp),
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             fontSizeRange = FontSizeRange(
-                min = 8.sp,
-                max = 13.sp
+                min = (titleSize - 2f).coerceAtLeast(8f).sp,
+                max = titleSize.sp
             )
         )
-        AutoResizeText(
-            modifier = Modifier
-                .padding(top = 2.dp, bottom = 16.dp)
-                .padding(horizontal = 16.dp),
-            text = pluralStringResource(
-                id = R.plurals.item_count,
-                count = album.count.toInt(),
-                album.count
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            fontSizeRange = FontSizeRange(
-                min = 4.sp,
-                max = 12.sp
-            )
-        )
+
     }
 }
 
@@ -220,6 +216,7 @@ private fun FakeAlbumComponent(album: Album) {
 private fun FakeAlbumImage(album: Album) {
     val albumSize by rememberAlbumSize()
     val imageRadius by rememberAlbumImageRadius()
+    val imageRatio by rememberAlbumImageRatio()
     val imageId = when (album.id) {
         1L -> R.drawable.image_sample_1
         2L -> R.drawable.image_sample_2
@@ -229,7 +226,7 @@ private fun FakeAlbumImage(album: Album) {
     }
     Image(
         modifier = Modifier
-            .aspectRatio(1f)
+            .aspectRatio(imageRatio.coerceIn(0.65f, 1.4f))
             .size(Dp(albumSize))
             .border(
                 width = 1.dp,
