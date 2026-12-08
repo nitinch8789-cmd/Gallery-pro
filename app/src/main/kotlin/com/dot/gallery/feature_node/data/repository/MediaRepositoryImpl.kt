@@ -50,7 +50,7 @@ class MediaRepositoryImpl(
      * TODO: Add media reordering
      */
     override fun getMedia(): Flow<Resource<List<Media>>> =
-        contentResolver.retrieveMedia { it.getMedia(mediaOrder = DEFAULT_ORDER) }
+        contentResolver.retrieveMedia { it.getMedia(mediaQuery = Query.PhotoQuery(), mediaOrder = DEFAULT_ORDER) }
 
     override fun getMediaByType(allowedMedia: AllowedMedia): Flow<Resource<List<Media>>> =
         contentResolver.retrieveMedia {
@@ -70,7 +70,20 @@ class MediaRepositoryImpl(
 
     override fun getAlbums(mediaOrder: MediaOrder): Flow<Resource<List<Album>>> =
         contentResolver.retrieveAlbums {
-            it.getAlbums(mediaOrder = mediaOrder).toMutableList().apply {
+            it.getAlbums(
+                Query.AlbumQuery().copy(bundle = Bundle().apply {
+                    putString(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION,
+                        MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " != ?"
+                    )
+                    putStringArray(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                        arrayOf("image/%", "image/gif")
+                    )
+                }),
+                mediaOrder = mediaOrder
+            ).toMutableList().apply {
                 replaceAll { album ->
                     album.copy(isPinned = database.getPinnedDao().albumIsPinned(album.id))
                 }
@@ -106,11 +119,13 @@ class MediaRepositoryImpl(
                 bundle = Bundle().apply {
                     putString(
                         ContentResolver.QUERY_ARG_SQL_SELECTION,
-                        MediaStore.MediaColumns.BUCKET_ID + "= ?"
+                        MediaStore.MediaColumns.BUCKET_ID + "= ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " != ?"
                     )
                     putStringArray(
                         ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
-                        arrayOf(albumId.toString())
+                        arrayOf(albumId.toString(), "image/%", "image/gif")
                     )
                 }
             )
@@ -126,17 +141,23 @@ class MediaRepositoryImpl(
             val query = Query.MediaQuery().copy(
                 bundle = Bundle().apply {
                     val mimeType = when (allowedMedia) {
-                        PHOTOS -> "image%"
+                        PHOTOS -> "image/%"
                         VIDEOS -> "video%"
                         BOTH -> "%/%"
                     }
-                    putString(
-                        ContentResolver.QUERY_ARG_SQL_SELECTION,
-                        MediaStore.MediaColumns.BUCKET_ID + "= ? and " + MediaStore.MediaColumns.MIME_TYPE + " like ?"
-                    )
+                    val selection = if (allowedMedia == PHOTOS) {
+                        MediaStore.MediaColumns.BUCKET_ID + "= ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " != ?"
+                    } else {
+                        MediaStore.MediaColumns.BUCKET_ID + "= ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " LIKE ?"
+                    }
+                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
                     putStringArray(
                         ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
-                        arrayOf(albumId.toString(), mimeType)
+                        if (allowedMedia == PHOTOS) arrayOf(albumId.toString(), mimeType, "image/gif")
+                        else arrayOf(albumId.toString(), mimeType)
                     )
                 }
             )
@@ -178,17 +199,21 @@ class MediaRepositoryImpl(
             val query = Query.AlbumQuery().copy(
                 bundle = Bundle().apply {
                     val mimeType = when (allowedMedia) {
-                        PHOTOS -> "image%"
+                        PHOTOS -> "image/%"
                         VIDEOS -> "video%"
                         BOTH -> "%/%"
                     }
-                    putString(
-                        ContentResolver.QUERY_ARG_SQL_SELECTION,
-                        MediaStore.MediaColumns.MIME_TYPE + " like ?"
-                    )
+                    val selection = if (allowedMedia == PHOTOS) {
+                        MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                            MediaStore.MediaColumns.MIME_TYPE + " != ?"
+                    } else {
+                        MediaStore.MediaColumns.MIME_TYPE + " LIKE ?"
+                    }
+                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
                     putStringArray(
                         ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
-                        arrayOf(mimeType)
+                        if (allowedMedia == PHOTOS) arrayOf(mimeType, "image/gif")
+                        else arrayOf(mimeType)
                     )
                 }
             )
@@ -209,11 +234,13 @@ class MediaRepositoryImpl(
                     bundle = Bundle().apply {
                         putString(
                             ContentResolver.QUERY_ARG_SQL_SELECTION,
-                            MediaStore.MediaColumns.BUCKET_ID + "= ?"
+                            MediaStore.MediaColumns.BUCKET_ID + "= ? AND " +
+                                MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                                MediaStore.MediaColumns.MIME_TYPE + " != ?"
                         )
                         putStringArray(
                             ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
-                            arrayOf(media.albumID.toString())
+                            arrayOf(media.albumID.toString(), "image/%", "image/gif")
                         )
                     }
                 )
