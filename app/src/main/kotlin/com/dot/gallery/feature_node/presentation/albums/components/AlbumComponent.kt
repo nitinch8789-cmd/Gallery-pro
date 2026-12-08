@@ -48,6 +48,7 @@ import com.dot.gallery.core.Settings.Album.rememberAlbumImageRadius
 import com.dot.gallery.core.Settings.Album.rememberAlbumCardPadding
 import com.dot.gallery.core.Settings.Album.rememberAlbumTitleSize
 import com.dot.gallery.core.Settings.Album.rememberAlbumImageRatio
+import com.dot.gallery.core.Settings.Album.rememberAlbumCardBottomPadding
 import com.dot.gallery.core.presentation.components.util.AutoResizeText
 import com.dot.gallery.core.presentation.components.util.FontSizeRange
 import com.dot.gallery.feature_node.domain.model.Album
@@ -63,32 +64,26 @@ fun AlbumComponent(
     val showDropDown = remember { mutableStateOf(false) }
     val cardRadius by rememberAlbumCardRadius()
     val cardPadding by rememberAlbumCardPadding()
+    val bottomPadding by rememberAlbumCardBottomPadding()
     val titleSize by rememberAlbumTitleSize()
-    val pinTitle =
-        if (album.isPinned) stringResource(R.string.unpin) else stringResource(R.string.pin)
+    val pinTitle = if (album.isPinned) stringResource(R.string.unpin) else stringResource(R.string.pin)
     Column(
-        modifier = Modifier
-            .padding(horizontal = 8.dp)
+        modifier = Modifier.padding(horizontal = 8.dp)
             .clip(RoundedCornerShape(cardRadius.dp))
             .background(Color(0xFF111019))
             .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(cardRadius.dp))
-            .padding(cardPadding.dp),
+            .padding(start = cardPadding.dp, top = cardPadding.dp, end = cardPadding.dp, bottom = (cardPadding + bottomPadding).dp),
     ) {
         AlbumImage(album = album, onItemClick) {
             showDropDown.value = !showDropDown.value
         }
         AutoResizeText(
-            modifier = Modifier
-                .padding(top = 5.dp)
-                .padding(horizontal = 8.dp),
+            modifier = Modifier.padding(top = 5.dp).padding(horizontal = 8.dp),
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-            fontSizeRange = FontSizeRange(
-                min = (titleSize - 2f).coerceAtLeast(8f).sp,
-                max = titleSize.sp
-            )
+            fontSizeRange = FontSizeRange(min = (titleSize - 2f).coerceAtLeast(8f).sp, max = titleSize.sp)
         )
         DropdownMenu(
             expanded = showDropDown.value,
@@ -122,29 +117,19 @@ fun AlbumImage(
     val albumSize by rememberAlbumSize()
     val imageSizePx = (albumSize * LocalDensity.current.density).toInt().coerceAtLeast(1)
     GlideImage(
-        modifier = Modifier
-            .aspectRatio(imageRatio.coerceIn(0.65f, 1.4f))
-            .size(Dp(albumSize))
-            .border(
-                width = 1.dp,
-                color = Color(0x45D0BCFF),
-                shape = RoundedCornerShape(cornerRadius)
-            )
+        modifier = Modifier.aspectRatio(imageRatio.coerceIn(0.65f, 1.4f)).size(Dp(albumSize))
+            .border(width = 1.dp, color = Color(0x45D0BCFF), shape = RoundedCornerShape(cornerRadius))
             .clip(RoundedCornerShape(cornerRadius))
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = rememberRipple(),
                 onClick = { onItemClick(album) },
-                onLongClick = {
-                    view.vibrate()
-                    onItemLongClick(album)
-                }
+                onLongClick = { view.vibrate(); onItemLongClick(album) }
             ),
         model = File(album.pathToThumbnail),
         contentDescription = album.label,
         contentScale = ContentScale.Crop,
     ) {
-        it.override(imageSizePx)
-            .format(DecodeFormat.PREFER_RGB_565)
+        it.override(imageSizePx).format(DecodeFormat.PREFER_RGB_565)
     }
 }
