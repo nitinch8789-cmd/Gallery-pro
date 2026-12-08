@@ -118,10 +118,9 @@ fun MediaTypeFilterButton(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             listOf(
                 "All" to null,
-                "Photos" to "image/%",
+                "Photos" to "__PHOTOS_EXCLUDING_GIF__",
                 "Videos" to "video/%",
-                "GIFs" to "image/gif",
-                "RAW" to "image/x-%"
+                "GIFs" to "image/gif"
             ).forEach { (label, pattern) ->
                 DropdownMenuItem(
                     text = { Text(label) },
