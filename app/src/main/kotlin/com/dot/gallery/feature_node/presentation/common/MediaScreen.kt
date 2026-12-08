@@ -10,6 +10,9 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +21,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -28,6 +37,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +61,7 @@ import com.dot.gallery.core.presentation.components.NavigationActions
 import com.dot.gallery.core.presentation.components.NavigationButton
 import com.dot.gallery.core.presentation.components.SelectionSheet
 import com.dot.gallery.feature_node.domain.model.Media
+import com.dot.gallery.feature_node.domain.model.MediaItem
 import com.dot.gallery.feature_node.domain.use_case.MediaHandleUseCase
 import com.dot.gallery.feature_node.presentation.common.components.MediaGridView
 import com.dot.gallery.feature_node.presentation.common.components.TwoLinedDateToolbarTitle
@@ -117,6 +129,34 @@ fun MediaScreen(
 
         /** STATES BLOCK **/
         val state by mediaState.collectAsStateWithLifecycle()
+        var folderSearchQuery by rememberSaveable(albumId) { mutableStateOf("") }
+        val folderSearchActive = albumId != -1L && target == null
+        val displayedState = remember(state, folderSearchQuery) {
+            if (folderSearchQuery.isBlank()) state else {
+                val query = folderSearchQuery.trim()
+                val filteredMedia = state.media.filter {
+                    it.label.contains(query, ignoreCase = true) ||
+                        it.path.contains(query, ignoreCase = true)
+                }
+                val filteredIds = filteredMedia.map { it.id }.toSet()
+                fun filterItems(items: List<MediaItem>): List<MediaItem> =
+                    items.mapNotNull { item ->
+                        when (item) {
+                            is MediaItem.Header -> {
+                                val matching = item.data.filter { it.id in filteredIds }
+                                if (matching.isEmpty()) null else item.copy(data = matching)
+                            }
+                            is MediaItem.MediaViewItem ->
+                                if (item.media.id in filteredIds) item else null
+                        }
+                    }
+                state.copy(
+                    media = filteredMedia,
+                    mappedMedia = filterItems(state.mappedMedia),
+                    mappedMediaWithMonthly = filterItems(state.mappedMediaWithMonthly)
+                )
+            }
+        }
         /** ************ **/
 
         /** Selection state handling **/
@@ -196,16 +236,38 @@ fun MediaScreen(
                         )
                     )
                 }
-                if (target == null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
-                    ) {
-                        MediaTypeFilterButton(onFilter = mediaViewModel::applyMediaFilter)
+                Column(modifier = Modifier.fillMaxSize()) {
+                    if (folderSearchActive) {
+                        OutlinedTextField(
+                            value = folderSearchQuery,
+                            onValueChange = { folderSearchQuery = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            singleLine = true,
+                            placeholder = { Text("Search in this folder") },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Search, contentDescription = "Search")
+                            },
+                            trailingIcon = {
+                                if (folderSearchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { folderSearchQuery = "" }) {
+                                        Icon(Icons.Outlined.Close, contentDescription = "Clear search")
+                                    }
+                                }
+                            }
+                        )
                     }
-                }
-                MediaGridView(
-                    mediaState = state,
+                    if (target == null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
+                        ) {
+                            MediaTypeFilterButton(onFilter = mediaViewModel::applyMediaFilter)
+                        }
+                    }
+                    MediaGridView(
+                    mediaState = displayedState,
                     allowSelection = true,
                     showSearchBar = showSearchBar,
                     searchBarPaddingTop = paddingValues.calculateTopPadding(),
@@ -221,12 +283,13 @@ fun MediaScreen(
                     toggleSelection = toggleSelection,
                     aboveGridContent = aboveGridContent,
                     isScrolling = isScrolling
-                ) {
-                    val albumRoute = "albumId=$albumId"
-                    val targetRoute = "target=$target"
-                    val param =
-                        if (target != null) targetRoute else albumRoute
-                    navigate(Screen.MediaViewScreen.route + "?mediaId=${it.id}&$param")
+                    ) {
+                        val albumRoute = "albumId=$albumId"
+                        val targetRoute = "target=$target"
+                        val param =
+                            if (target != null) targetRoute else albumRoute
+                        navigate(Screen.MediaViewScreen.route + "?mediaId=${it.id}&$param")
+                    }
                 }
                 /** Error State Handling Block **/
                 if (state.error.isNotEmpty())
