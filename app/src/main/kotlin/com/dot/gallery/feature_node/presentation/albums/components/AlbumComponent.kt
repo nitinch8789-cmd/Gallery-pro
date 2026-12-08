@@ -15,6 +15,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ripple.rememberRipple
@@ -32,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -85,13 +85,16 @@ fun AlbumComponent(
         AlbumImage(album = album, onItemClick) {
             showDropDown.value = !showDropDown.value
         }
+        val titleScale = (1f + bottomPadding / 160f).coerceIn(0.8f, 1.2f)
+        val titleTopGap = (5f + bottomPadding * 0.15f).coerceAtLeast(0f)
         AutoResizeText(
-            modifier = Modifier.padding(top = 5.dp).padding(horizontal = 8.dp),
+            modifier = Modifier.offset(y = (bottomPadding * 0.35f).dp)
+                .padding(top = titleTopGap.dp).padding(horizontal = 8.dp),
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-            fontSizeRange = FontSizeRange(min = (titleSize - 2f).coerceAtLeast(8f).sp, max = titleSize.sp)
+            fontSizeRange = FontSizeRange(min = ((titleSize - 2f).coerceAtLeast(8f) * titleScale).sp, max = (titleSize * titleScale).sp)
         )
         DropdownMenu(
             expanded = showDropDown.value,
