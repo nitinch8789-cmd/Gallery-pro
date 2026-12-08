@@ -61,7 +61,8 @@ import java.io.File
 fun AlbumComponent(
     album: Album,
     onItemClick: (Album) -> Unit,
-    onTogglePinClick: (Album) -> Unit
+    onTogglePinClick: (Album) -> Unit,
+    horizontalSpacing: Float = 0f
 ) {
     val showDropDown = remember { mutableStateOf(false) }
     val cardRadius by rememberAlbumCardRadius()
@@ -69,9 +70,10 @@ fun AlbumComponent(
     val bottomPadding by rememberAlbumCardBottomPadding()
     val titleSize by rememberAlbumTitleSize()
     val bottomAdjustmentPx = with(LocalDensity.current) { bottomPadding.dp.roundToPx() }
+    val horizontalCardMargin = (8f + horizontalSpacing.coerceAtMost(0f) / 2f).coerceAtLeast(0f).dp
     val pinTitle = if (album.isPinned) stringResource(R.string.unpin) else stringResource(R.string.pin)
     Column(
-        modifier = Modifier.padding(horizontal = 8.dp)
+        modifier = Modifier.padding(horizontal = horizontalCardMargin)
             .clip(RoundedCornerShape(cardRadius.dp))
             .background(Color(0xFF111019))
             .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(cardRadius.dp))
