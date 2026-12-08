@@ -126,7 +126,7 @@ fun AlbumSizeScreen(
                 CustomizationSlider("Album tile width", albumSize, "${albumSize.roundToInt()} dp", 60f..300f) { albumSize = it.roundToInt().toFloat() }
                 CustomizationSlider("Card corner radius", cardRadius, "${cardRadius.roundToInt()} dp", 8f..36f) { cardRadius = it.roundToInt().toFloat() }
                 CustomizationSlider("Thumbnail corner radius", imageRadius, "${imageRadius.roundToInt()} dp", 4f..32f) { imageRadius = it.roundToInt().toFloat() }
-                CustomizationSlider("Grid width spacing", gridHorizontalSpacing, "${gridHorizontalSpacing.roundToInt()} dp", 0f..32f) { gridHorizontalSpacing = it.roundToInt().toFloat() }
+                CustomizationSlider("Grid width spacing", gridHorizontalSpacing, "${gridHorizontalSpacing.roundToInt()} dp", -32f..32f) { gridHorizontalSpacing = it.roundToInt().toFloat() }
                 CustomizationSlider("Grid height spacing", gridVerticalSpacing, "${gridVerticalSpacing.roundToInt()} dp", 0f..32f) { gridVerticalSpacing = it.roundToInt().toFloat() }
                 CustomizationSlider("Card inner spacing", cardPadding, "${cardPadding.roundToInt()} dp", 0f..16f) { cardPadding = it.roundToInt().toFloat() }
                 CustomizationSlider("Card bottom height", bottomPadding, "${bottomPadding.roundToInt()} dp", -32f..32f) { bottomPadding = it.roundToInt().toFloat() }
