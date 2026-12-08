@@ -75,7 +75,8 @@ fun AlbumComponent(
         AutoResizeText(
             modifier = Modifier
                 .padding(top = 12.dp)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 4.dp),
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
@@ -83,17 +84,6 @@ fun AlbumComponent(
             fontSizeRange = FontSizeRange(
                 min = 9.sp,
                 max = 13.sp
-            )
-        )
-        AutoResizeText(
-            modifier = Modifier
-                .padding(top = 2.dp, bottom = 16.dp)
-                .padding(horizontal = 16.dp),
-            text = pluralStringResource(id = R.plurals.item_count, count = album.count.toInt(), album.count),
-            style = MaterialTheme.typography.labelMedium,
-            fontSizeRange = FontSizeRange(
-                min = 6.sp,
-                max = 12.sp
             )
         )
         DropdownMenu(
