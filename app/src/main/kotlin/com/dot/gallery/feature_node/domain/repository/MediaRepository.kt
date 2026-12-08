@@ -41,6 +41,8 @@ interface MediaRepository {
 
     fun getAlbumsWithType(allowedMedia: AllowedMedia): Flow<Resource<List<Album>>>
 
+    fun getAlbumsWithMimeType(mimePattern: String): Flow<Resource<List<Album>>>
+
     fun getMediaByUri(uriAsString: String, isSecure: Boolean): Flow<Resource<List<Media>>>
 
     fun getMediaListByUris(listOfUris: List<Uri>): Flow<Resource<List<Media>>>
