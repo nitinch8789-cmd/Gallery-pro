@@ -53,6 +53,12 @@ open class MediaViewModel @Inject constructor(
         }
 
     var groupByMonth: Boolean = false
+    private var mediaMimeFilter: String? = null
+
+    fun applyMediaFilter(mimePattern: String?) {
+        mediaMimeFilter = mimePattern
+        getMedia(albumId, target)
+    }
 
     /**
      * Used in PhotosScreen to retrieve all media
@@ -95,7 +101,15 @@ open class MediaViewModel @Inject constructor(
     private fun getMedia(albumId: Long = -1L, target: String? = null) {
         viewModelScope.launch {
             mediaUseCases.mediaFlow(albumId, target).flowOn(Dispatchers.IO).collectLatest { result ->
-                val data = result.data ?: emptyList()
+                val data = (result.data ?: emptyList()).filter { media ->
+                    when (mediaMimeFilter) {
+                        null -> true
+                        "__PHOTOS_EXCLUDING_GIF__" -> media.mimeType.startsWith("image/") && media.mimeType != "image/gif"
+                        "video/%" -> media.mimeType.startsWith("video/")
+                        "image/gif" -> media.mimeType == "image/gif"
+                        else -> true
+                    }
+                }
                 val error = if (result is Resource.Error) result.message
                     ?: "An error occurred" else ""
                 if (data.isEmpty()) {
