@@ -98,3 +98,43 @@ data class FilterOption(
     val mediaOrder: MediaOrder = MediaOrder.Date(OrderType.Descending),
     var selected: Boolean = false
 )
+
+@Composable
+fun MediaTypeFilterButton(
+    onFilter: (String?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf("All") }
+    Box(
+        modifier = Modifier.wrapContentSize(Alignment.TopStart).padding(horizontal = 8.dp),
+        contentAlignment = Alignment.TopStart
+    ) {
+        TextButton(onClick = { expanded = true }) {
+            Row {
+                Text(text = selected, modifier = Modifier.padding(end = 4.dp))
+                Icon(imageVector = Icons.Outlined.FilterList, contentDescription = "Media type")
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf(
+                "All" to null,
+                "Photos" to "image/%",
+                "Videos" to "video/%",
+                "GIFs" to "image/gif",
+                "RAW" to "image/x-%"
+            ).forEach { (label, pattern) ->
+                DropdownMenuItem(
+                    text = { Text(label) },
+                    onClick = {
+                        selected = label
+                        onFilter(pattern)
+                        expanded = false
+                    },
+                    trailingIcon = {
+                        if (selected == label) Icon(Icons.Outlined.Check, contentDescription = null)
+                    }
+                )
+            }
+        }
+    }
+}
