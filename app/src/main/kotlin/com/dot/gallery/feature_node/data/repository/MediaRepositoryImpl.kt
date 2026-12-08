@@ -150,7 +150,9 @@ class MediaRepositoryImpl(
                 putString(ContentResolver.QUERY_ARG_SQL_SELECTION, MediaStore.MediaColumns.MIME_TYPE + " LIKE ?")
                 putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(mimePattern))
             })
-            it.getAlbums(query, mediaOrder = MediaOrder.Label(OrderType.Ascending))
+            it.getAlbums(query, mediaOrder = MediaOrder.Label(OrderType.Ascending)).map { album ->
+                album.copy(isPinned = database.getPinnedDao().albumIsPinned(album.id))
+            }
         }
 
     override fun getAlbumsWithType(allowedMedia: AllowedMedia): Flow<Resource<List<Album>>> =
