@@ -55,6 +55,16 @@ object Settings {
         fun rememberAlbumGridSpacing() =
             rememberPreference(key = ALBUM_GRID_SPACING, defaultValue = 8f)
 
+        private val ALBUM_GRID_HORIZONTAL_SPACING = floatPreferencesKey("album_grid_horizontal_spacing")
+        @Composable
+        fun rememberAlbumGridHorizontalSpacing() =
+            rememberPreference(key = ALBUM_GRID_HORIZONTAL_SPACING, defaultValue = 8f)
+
+        private val ALBUM_GRID_VERTICAL_SPACING = floatPreferencesKey("album_grid_vertical_spacing")
+        @Composable
+        fun rememberAlbumGridVerticalSpacing() =
+            rememberPreference(key = ALBUM_GRID_VERTICAL_SPACING, defaultValue = 8f)
+
         private val ALBUM_CARD_PADDING = floatPreferencesKey("album_card_padding")
         @Composable
         fun rememberAlbumCardPadding() =
