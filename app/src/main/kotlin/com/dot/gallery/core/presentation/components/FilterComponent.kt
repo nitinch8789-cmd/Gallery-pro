@@ -39,7 +39,9 @@ fun FilterButton(
 ) {
     var lastSort by rememberLastSort()
     var expanded by remember { mutableStateOf(false) }
-    var selectedFilter by remember(lastSort) { mutableStateOf(filterOptions.first { it.selected }.titleRes) }
+    val selectedFilter = filterOptions.firstOrNull { it.selected }?.titleRes
+        ?: filterOptions.firstOrNull()?.titleRes
+        ?: R.string.filter_recent
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -72,7 +74,6 @@ fun FilterButton(
                     onClick = {
                         filterOptions.forEach {
                             it.selected = it.titleRes == filter.titleRes
-                            if (it.selected) selectedFilter = it.titleRes
                         }
                         filter.onClick(filter.mediaOrder)
                         lastSort = filterOptions.indexOf(filter)
