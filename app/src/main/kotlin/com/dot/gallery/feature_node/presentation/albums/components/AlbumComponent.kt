@@ -67,16 +67,15 @@ fun AlbumComponent(
             .clip(RoundedCornerShape(cardRadius.dp))
             .background(Color(0xFF111019))
             .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(cardRadius.dp))
-            .padding(8.dp),
+            .padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 3.dp),
     ) {
         AlbumImage(album = album, onItemClick) {
             showDropDown.value = !showDropDown.value
         }
         AutoResizeText(
             modifier = Modifier
-                .padding(top = 12.dp)
-                .padding(horizontal = 12.dp)
-                .padding(bottom = 4.dp),
+                .padding(top = 5.dp)
+                .padding(horizontal = 12.dp),
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
