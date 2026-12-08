@@ -56,6 +56,7 @@ import com.dot.gallery.core.Settings.Album.rememberLastSort
 import com.dot.gallery.core.presentation.components.EmptyMedia
 import com.dot.gallery.core.presentation.components.Error
 import com.dot.gallery.core.presentation.components.FilterButton
+import com.dot.gallery.core.presentation.components.MediaTypeFilterButton
 import com.dot.gallery.feature_node.presentation.albums.components.AlbumComponent
 import com.dot.gallery.feature_node.presentation.albums.components.CarouselPinnedAlbums
 import com.dot.gallery.feature_node.presentation.search.MainSearchBar
@@ -198,7 +199,15 @@ fun AlbumsScreen(
             }
             if (state.albums.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    FilterButton(filterOptions = filterOptions.toTypedArray())
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        MediaTypeFilterButton(onFilter = viewModel::applyMediaFilter)
+                        Box(modifier = Modifier.weight(1f)) {
+                            FilterButton(filterOptions = filterOptions.toTypedArray())
+                        }
+                    }
                 }
             }
             items(
