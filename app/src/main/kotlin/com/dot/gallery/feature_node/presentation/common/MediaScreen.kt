@@ -129,6 +129,7 @@ fun MediaScreen(
         /** STATES BLOCK **/
         val state by mediaState.collectAsStateWithLifecycle()
         var folderSearchQuery by rememberSaveable(albumId) { mutableStateOf("") }
+        var folderSearchVisible by rememberSaveable(albumId) { mutableStateOf(false) }
         val folderSearchActive = albumId != -1L && target == null
         val displayedState = remember(state, folderSearchQuery) {
             if (folderSearchQuery.isBlank()) state else {
@@ -199,6 +200,17 @@ fun MediaScreen(
                                 )
                             },
                             actions = {
+                                if (folderSearchActive) {
+                                    IconButton(onClick = {
+                                        folderSearchVisible = !folderSearchVisible
+                                        if (!folderSearchVisible) folderSearchQuery = ""
+                                    }) {
+                                        Icon(
+                                            imageVector = if (folderSearchVisible) Icons.Outlined.Close else Icons.Outlined.Search,
+                                            contentDescription = if (folderSearchVisible) "Close folder search" else "Search in folder"
+                                        )
+                                    }
+                                }
                                 NavigationActions(
                                     actions = navActionsContent,
                                     onActivityResult = onActivityResult
@@ -236,7 +248,7 @@ fun MediaScreen(
                     )
                 }
                 Column(modifier = Modifier.fillMaxSize()) {
-                    if (folderSearchActive) {
+                    if (folderSearchActive && folderSearchVisible) {
                         OutlinedTextField(
                             value = folderSearchQuery,
                             onValueChange = { folderSearchQuery = it },
@@ -277,8 +289,8 @@ fun MediaScreen(
                     ),
                     selectionState = selectionState,
                     selectedMedia = selectedMedia,
-                    allowHeaders = allowHeaders,
-                    showMonthlyHeader = showMonthlyHeader,
+                    allowHeaders = allowHeaders && !folderSearchActive,
+                    showMonthlyHeader = showMonthlyHeader && !folderSearchActive,
                     toggleSelection = toggleSelection,
                     aboveGridContent = aboveGridContent,
                     isScrolling = isScrolling
