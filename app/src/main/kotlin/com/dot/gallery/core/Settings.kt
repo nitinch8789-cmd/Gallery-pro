@@ -69,6 +69,11 @@ object Settings {
         @Composable
         fun rememberAlbumImageRatio() =
             rememberPreference(key = ALBUM_IMAGE_RATIO, defaultValue = 1f)
+
+        private val ALBUM_CARD_BOTTOM_PADDING = floatPreferencesKey("album_card_bottom_padding")
+        @Composable
+        fun rememberAlbumCardBottomPadding() =
+            rememberPreference(key = ALBUM_CARD_BOTTOM_PADDING, defaultValue = 0f)
     }
 
     object Glide {
