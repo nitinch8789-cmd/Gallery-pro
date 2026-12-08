@@ -145,12 +145,14 @@ fun AlbumSizeScreen(
             )
         },
         content = {
+            val safeHorizontalSpacing = gridHorizontalSpacing.coerceAtLeast(0f)
+            val safeVerticalSpacing = gridVerticalSpacing.coerceAtLeast(0f)
             LazyVerticalGrid(
-                modifier = Modifier.padding(horizontal = gridHorizontalSpacing.dp).fillMaxSize(),
+                modifier = Modifier.padding(horizontal = safeHorizontalSpacing.dp).fillMaxSize(),
                 columns = GridCells.Adaptive(Dp(albumSize)),
                 contentPadding = PaddingValues(top = it.calculateTopPadding() + 16.dp, bottom = it.calculateBottomPadding() + 16.dp + 64.dp),
-                verticalArrangement = Arrangement.spacedBy(gridVerticalSpacing.dp),
-                horizontalArrangement = Arrangement.spacedBy(gridHorizontalSpacing.dp)
+                verticalArrangement = Arrangement.spacedBy(safeVerticalSpacing.dp),
+                horizontalArrangement = Arrangement.spacedBy(safeHorizontalSpacing.dp)
             ) {
                 items(items = fakeAlbums, key = { item -> item.toString() }) { item ->
                     FakeAlbumComponent(album = item)
