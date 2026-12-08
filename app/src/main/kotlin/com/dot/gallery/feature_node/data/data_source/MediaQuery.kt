@@ -77,11 +77,12 @@ sealed class Query(
         bundle = defaultBundle.apply {
             putString(
                 ContentResolver.QUERY_ARG_SQL_SELECTION,
-                MediaStore.MediaColumns.MIME_TYPE + " like ?"
+                MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                    MediaStore.MediaColumns.MIME_TYPE + " != ?"
             )
             putStringArray(
                 ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
-                arrayOf("image%")
+                arrayOf("image/%", "image/gif")
             )
         }
     )
