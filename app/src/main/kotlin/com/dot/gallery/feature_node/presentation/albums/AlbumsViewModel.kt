@@ -38,6 +38,7 @@ class AlbumsViewModel @Inject constructor(
     private val mediaUseCases: MediaUseCases
 ) : ViewModel() {
 
+    private var currentAlbumOrder: MediaOrder = MediaOrder.Date(OrderType.Descending)
     private val _albumsState = MutableStateFlow(AlbumState())
     val albumsState = _albumsState.asStateFlow()
     private val _pinnedAlbumState = MutableStateFlow(AlbumState())
@@ -94,6 +95,7 @@ class AlbumsViewModel @Inject constructor(
     }
 
     private fun updateOrder(mediaOrder: MediaOrder) {
+        currentAlbumOrder = mediaOrder
         viewModelScope.launch {
             val newState = albumsState.value.copy(
                 albums = mediaOrder.sortAlbums(albumsState.value.albums)
@@ -144,7 +146,7 @@ class AlbumsViewModel @Inject constructor(
                 val data = result.data ?: emptyList()
                 val error =
                     if (result is Resource.Error) result.message ?: "An error occurred" else ""
-                val newAlbumState = AlbumState(error = error, albums = data.filter { !it.isPinned })
+                val newAlbumState = AlbumState(error = error, albums = currentAlbumOrder.sortAlbums(data.filter { !it.isPinned }))
                 val newPinnedState = AlbumState(
                     error = error,
                     albums = data.filter { it.isPinned }.sortedBy { it.label })
