@@ -30,7 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -66,13 +68,19 @@ fun AlbumComponent(
     val cardPadding by rememberAlbumCardPadding()
     val bottomPadding by rememberAlbumCardBottomPadding()
     val titleSize by rememberAlbumTitleSize()
+    val bottomAdjustmentPx = with(LocalDensity.current) { bottomPadding.dp.roundToPx() }
     val pinTitle = if (album.isPinned) stringResource(R.string.unpin) else stringResource(R.string.pin)
     Column(
         modifier = Modifier.padding(horizontal = 8.dp)
             .clip(RoundedCornerShape(cardRadius.dp))
             .background(Color(0xFF111019))
             .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(cardRadius.dp))
-            .padding(start = cardPadding.dp, top = cardPadding.dp, end = cardPadding.dp, bottom = (cardPadding + bottomPadding).dp),
+            .padding(start = cardPadding.dp, top = cardPadding.dp, end = cardPadding.dp, bottom = cardPadding.dp)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val adjustedHeight = (placeable.height + bottomAdjustmentPx).coerceAtLeast(0)
+                layout(placeable.width, adjustedHeight) { placeable.place(0, 0) }
+            },
     ) {
         AlbumImage(album = album, onItemClick) {
             showDropDown.value = !showDropDown.value
