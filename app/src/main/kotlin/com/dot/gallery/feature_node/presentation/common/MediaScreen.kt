@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.dot.gallery.R
 import com.dot.gallery.core.Constants.Animation.enterAnimation
 import com.dot.gallery.core.Constants.Animation.exitAnimation
@@ -81,6 +82,7 @@ fun MediaScreen(
     emptyContent: @Composable () -> Unit,
     aboveGridContent: @Composable (() -> Unit)? = null,
     onMediaFilter: (String?) -> Unit = {},
+    mediaViewModel: MediaViewModel = hiltViewModel(),
     navigate: (route: String) -> Unit,
     navigateUp: () -> Unit,
     toggleNavbar: (Boolean) -> Unit,
@@ -199,7 +201,7 @@ fun MediaScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
                     ) {
-                        MediaTypeFilterButton(onFilter = onMediaFilter)
+                        MediaTypeFilterButton(onFilter = mediaViewModel::applyMediaFilter)
                     }
                 }
                 MediaGridView(
