@@ -45,6 +45,9 @@ import com.dot.gallery.R
 import com.dot.gallery.core.Settings.Album.rememberAlbumSize
 import com.dot.gallery.core.Settings.Album.rememberAlbumCardRadius
 import com.dot.gallery.core.Settings.Album.rememberAlbumImageRadius
+import com.dot.gallery.core.Settings.Album.rememberAlbumCardPadding
+import com.dot.gallery.core.Settings.Album.rememberAlbumTitleSize
+import com.dot.gallery.core.Settings.Album.rememberAlbumImageRatio
 import com.dot.gallery.core.presentation.components.util.AutoResizeText
 import com.dot.gallery.core.presentation.components.util.FontSizeRange
 import com.dot.gallery.feature_node.domain.model.Album
