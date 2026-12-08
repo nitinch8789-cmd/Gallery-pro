@@ -27,6 +27,15 @@ suspend fun ContentResolver.getMediaTrashed(): List<Media> {
                     ContentResolver.QUERY_SORT_DIRECTION_DESCENDING
                 )
                 putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY)
+                putString(
+                    ContentResolver.QUERY_ARG_SQL_SELECTION,
+                    MediaStore.MediaColumns.MIME_TYPE + " LIKE ? AND " +
+                        MediaStore.MediaColumns.MIME_TYPE + " != ?"
+                )
+                putStringArray(
+                    ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                    arrayOf("image/%", "image/gif")
+                )
             }
         )
         return@withContext MediaOrder.Expiry().sortMedia(getMedia(mediaQuery))
