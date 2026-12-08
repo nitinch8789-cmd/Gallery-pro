@@ -59,6 +59,8 @@ fun AlbumComponent(
 ) {
     val showDropDown = remember { mutableStateOf(false) }
     val cardRadius by rememberAlbumCardRadius()
+    val cardPadding by rememberAlbumCardPadding()
+    val titleSize by rememberAlbumTitleSize()
     val pinTitle =
         if (album.isPinned) stringResource(R.string.unpin) else stringResource(R.string.pin)
     Column(
@@ -67,7 +69,7 @@ fun AlbumComponent(
             .clip(RoundedCornerShape(cardRadius.dp))
             .background(Color(0xFF111019))
             .border(1.dp, Color(0x2ED0BCFF), RoundedCornerShape(cardRadius.dp))
-            .padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 3.dp),
+            .padding(cardPadding.dp),
     ) {
         AlbumImage(album = album, onItemClick) {
             showDropDown.value = !showDropDown.value
@@ -75,14 +77,14 @@ fun AlbumComponent(
         AutoResizeText(
             modifier = Modifier
                 .padding(top = 5.dp)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 8.dp),
             text = album.label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             fontSizeRange = FontSizeRange(
-                min = 9.sp,
-                max = 13.sp
+                min = (titleSize - 2f).coerceAtLeast(8f).sp,
+                max = titleSize.sp
             )
         )
         DropdownMenu(
@@ -110,6 +112,7 @@ fun AlbumImage(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed = interactionSource.collectIsPressedAsState()
     val imageRadius by rememberAlbumImageRadius()
+    val imageRatio by rememberAlbumImageRatio()
     val radius = if (isPressed.value) (imageRadius + 8f).dp else imageRadius.dp
     val cornerRadius by animateDpAsState(targetValue = radius, label = "cornerRadius")
     val view = LocalView.current
@@ -117,7 +120,7 @@ fun AlbumImage(
     val imageSizePx = (albumSize * LocalDensity.current.density).toInt().coerceAtLeast(1)
     GlideImage(
         modifier = Modifier
-            .aspectRatio(1f)
+            .aspectRatio(imageRatio.coerceIn(0.65f, 1.4f))
             .size(Dp(albumSize))
             .border(
                 width = 1.dp,
