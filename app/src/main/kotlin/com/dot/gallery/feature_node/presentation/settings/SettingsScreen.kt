@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
@@ -74,8 +75,17 @@ fun SettingsScreen(
                 val prefs = context.dataStore.data.first().asMap()
                 val json = JSONObject()
                 prefs.forEach { (key, value) ->
-                    val encoded = if (value is Set<*>) JSONArray(value.filterIsInstance<String>()) else value
-                    json.put(key.name, encoded)
+                    val type = when (value) {
+                        is Boolean -> "boolean"
+                        is Int -> "int"
+                        is Long -> "long"
+                        is Float -> "float"
+                        is Double -> "double"
+                        is Set<*> -> "stringSet"
+                        else -> "string"
+                    }
+                    val encodedValue = if (value is Set<*>) JSONArray(value.filterIsInstance<String>()) else value
+                    json.put(key.name, JSONObject().put("type", type).put("value", encodedValue))
                 }
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(json.toString(2)) }
             }
@@ -92,15 +102,20 @@ fun SettingsScreen(
                     val keys = json.keys()
                     while (keys.hasNext()) {
                         val name = keys.next()
-                        when (val value = json.get(name)) {
-                            is Boolean -> prefs[booleanPreferencesKey(name)] = value
-                            is Int -> prefs[intPreferencesKey(name)] = value
-                            is Long -> prefs[longPreferencesKey(name)] = value
-                            is Double -> prefs[doublePreferencesKey(name)] = value
-                            is Number -> prefs[floatPreferencesKey(name)] = value.toFloat()
-                            is String -> prefs[stringPreferencesKey(name)] = value
-                            is JSONArray -> prefs[stringSetPreferencesKey(name)] =
-                                (0 until value.length()).map { value.getString(it) }.toSet()
+                        val entry = json.getJSONObject(name)
+                        val value = entry.get("value")
+                        when (entry.getString("type")) {
+                            "boolean" -> prefs[booleanPreferencesKey(name)] = value as Boolean
+                            "int" -> prefs[intPreferencesKey(name)] = (value as Number).toInt()
+                            "long" -> prefs[longPreferencesKey(name)] = (value as Number).toLong()
+                            "float" -> prefs[floatPreferencesKey(name)] = (value as Number).toFloat()
+                            "double" -> prefs[doublePreferencesKey(name)] = (value as Number).toDouble()
+                            "string" -> prefs[stringPreferencesKey(name)] = value as String
+                            "stringSet" -> {
+                                val array = value as JSONArray
+                                prefs[stringSetPreferencesKey(name)] =
+                                    (0 until array.length()).map { array.getString(it) }.toSet()
+                            }
                         }
                     }
                 }
@@ -156,7 +171,7 @@ fun SettingsScreen(
                         Button(onClick = { exportLauncher.launch("GalleryPro-settings.json") }, modifier = Modifier.weight(1f)) {
                             Text("Export")
                         }
-                        Spacer(modifier = Modifier.weight(0.05f))
+                        Spacer(modifier = Modifier.width(8.dp))
                         OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) }, modifier = Modifier.weight(1f)) {
                             Text("Import")
                         }
