@@ -45,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -124,7 +126,7 @@ fun AlbumSizeScreen(
                 CustomizationSlider("Thumbnail corner radius", imageRadius, "${imageRadius.roundToInt()} dp", 4f..32f) { imageRadius = it.roundToInt().toFloat() }
                 CustomizationSlider("Grid spacing", gridSpacing, "${gridSpacing.roundToInt()} dp", 0f..24f) { gridSpacing = it.roundToInt().toFloat() }
                 CustomizationSlider("Card inner spacing", cardPadding, "${cardPadding.roundToInt()} dp", 0f..16f) { cardPadding = it.roundToInt().toFloat() }
-                CustomizationSlider("Card bottom height", bottomPadding, "${bottomPadding.roundToInt()} dp", 0f..32f) { bottomPadding = it.roundToInt().toFloat() }
+                CustomizationSlider("Card bottom height", bottomPadding, "${bottomPadding.roundToInt()} dp", -32f..32f) { bottomPadding = it.roundToInt().toFloat() }
                 CustomizationSlider("Album name size", titleSize, "${titleSize.roundToInt()} sp", 9f..20f) { titleSize = it.roundToInt().toFloat() }
                 CustomizationSlider("Photo aspect ratio", imageRatio, "${(imageRatio * 100).roundToInt()}%", 0.65f..1.4f) { imageRatio = (it * 100).roundToInt() / 100f }
             }
@@ -160,10 +162,16 @@ private fun FakeAlbumComponent(album: Album) {
     val cardPadding by rememberAlbumCardPadding()
     val bottomPadding by rememberAlbumCardBottomPadding()
     val titleSize by rememberAlbumTitleSize()
+    val bottomAdjustmentPx = with(LocalDensity.current) { bottomPadding.dp.roundToPx() }
     Column(
         modifier = Modifier.padding(horizontal = 8.dp).clip(RoundedCornerShape(22.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .padding(start = cardPadding.dp, top = cardPadding.dp, end = cardPadding.dp, bottom = (cardPadding + bottomPadding).dp),
+            .padding(start = cardPadding.dp, top = cardPadding.dp, end = cardPadding.dp, bottom = cardPadding.dp)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val adjustedHeight = (placeable.height + bottomAdjustmentPx).coerceAtLeast(0)
+                layout(placeable.width, adjustedHeight) { placeable.place(0, 0) }
+            },
     ) {
         FakeAlbumImage(album = album)
         AutoResizeText(
