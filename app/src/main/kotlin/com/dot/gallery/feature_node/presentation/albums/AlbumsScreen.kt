@@ -51,7 +51,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.R
 import com.dot.gallery.core.Settings.Album.rememberAlbumSize
-import com.dot.gallery.core.Settings.Album.rememberAlbumGridSpacing
+import com.dot.gallery.core.Settings.Album.rememberAlbumGridHorizontalSpacing
+import com.dot.gallery.core.Settings.Album.rememberAlbumGridVerticalSpacing
 import com.dot.gallery.core.Settings.Album.rememberLastSort
 import com.dot.gallery.core.presentation.components.EmptyMedia
 import com.dot.gallery.core.presentation.components.Error
@@ -76,7 +77,8 @@ fun AlbumsScreen(
     val filterOptions = viewModel.rememberFilters()
     val albumSortSetting by rememberLastSort()
     val albumSize by rememberAlbumSize()
-    val albumGridSpacing by rememberAlbumGridSpacing()
+    val albumGridHorizontalSpacing by rememberAlbumGridHorizontalSpacing()
+    val albumGridVerticalSpacing by rememberAlbumGridVerticalSpacing()
     val gridState = rememberLazyGridState()
 
     LaunchedEffect(albumSortSetting) {
@@ -168,15 +170,15 @@ fun AlbumsScreen(
         LazyVerticalGrid(
             state = gridState,
             modifier = Modifier
-                .padding(horizontal = albumGridSpacing.dp)
+                .padding(horizontal = albumGridHorizontalSpacing.dp)
                 .fillMaxSize(),
             columns = GridCells.Adaptive(Dp(albumSize)),
             contentPadding = PaddingValues(
                 top = it.calculateTopPadding(),
                 bottom = paddingValues.calculateBottomPadding() + 16.dp + 64.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(albumGridSpacing.dp),
-            horizontalArrangement = Arrangement.spacedBy(albumGridSpacing.dp)
+            verticalArrangement = Arrangement.spacedBy(albumGridVerticalSpacing.dp),
+            horizontalArrangement = Arrangement.spacedBy(albumGridHorizontalSpacing.dp)
         ) {
             if (pinnedState.albums.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
