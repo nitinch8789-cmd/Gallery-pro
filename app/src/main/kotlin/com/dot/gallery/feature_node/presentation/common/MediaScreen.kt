@@ -109,6 +109,11 @@ fun MediaScreen(
     /** Permission Handling BLOCK **/
     val mediaPermissions =
         rememberMultiplePermissionsState(PERMISSIONS) { retrieveMedia?.invoke() }
+    LaunchedEffect(Unit) {
+        if (!mediaPermissions.allPermissionsGranted) {
+            mediaPermissions.launchMultiplePermissionRequest()
+        }
+    }
     /** Trigger retrieveMedia after permission is granted */
     if (!mediaPermissions.allPermissionsGranted) {
         Box(
@@ -186,7 +191,7 @@ fun MediaScreen(
                             title = {
                                 TwoLinedDateToolbarTitle(
                                     albumName = albumName,
-                                    dateHeader = state.dateHeader
+                                    dateHeader = if (folderSearchActive) "" else state.dateHeader
                                 )
                             },
                             navigationIcon = {
