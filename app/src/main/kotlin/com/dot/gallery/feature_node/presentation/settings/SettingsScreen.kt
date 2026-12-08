@@ -6,6 +6,7 @@
 package com.dot.gallery.feature_node.presentation.settings
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,9 +70,11 @@ fun SettingsScreen(
     val settingsList = viewModel.rememberSettingsList(navigate)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
         if (uri != null) scope.launch {
-            runCatching {
+            val result = runCatching {
                 val prefs = context.dataStore.data.first().asMap()
                 val json = JSONObject()
                 prefs.forEach { (key, value) ->
@@ -87,7 +90,18 @@ fun SettingsScreen(
                     val encodedValue = if (value is Set<*>) JSONArray(value.filterIsInstance<String>()) else value
                     json.put(key.name, JSONObject().put("type", type).put("value", encodedValue))
                 }
-                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(json.toString(2)) }
+                val output = checkNotNull(context.contentResolver.openOutputStream(uri, "wt")) {
+                    "Unable to open the selected file"
+                }
+                output.bufferedWriter(Charsets.UTF_8).use { writer ->
+                    writer.write(json.toString(2))
+                    writer.flush()
+                }
+            }
+            result.onSuccess {
+                Toast.makeText(context, "Settings exported successfully", Toast.LENGTH_LONG).show()
+            }.onFailure { error ->
+                Toast.makeText(context, "Export failed: ${error.localizedMessage ?: "Unknown error"}", Toast.LENGTH_LONG).show()
             }
         }
     }
