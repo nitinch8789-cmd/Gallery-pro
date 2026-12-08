@@ -39,6 +39,7 @@ class AlbumsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var currentAlbumOrder: MediaOrder = MediaOrder.Date(OrderType.Descending)
+    private var currentMimePattern: String? = null
     private val _albumsState = MutableStateFlow(AlbumState())
     val albumsState = _albumsState.asStateFlow()
     private val _pinnedAlbumState = MutableStateFlow(AlbumState())
@@ -94,6 +95,25 @@ class AlbumsViewModel @Inject constructor(
         }
     }
 
+    fun applyMediaFilter(mimePattern: String?) {
+        currentMimePattern = mimePattern
+        loadAlbumsForCurrentFilter()
+    }
+
+    private fun loadAlbumsForCurrentFilter() {
+        viewModelScope.launch {
+            val source = currentMimePattern?.let { mediaUseCases.getAlbumsWithMimeTypeUseCase(it) }
+                ?: mediaUseCases.getAlbumsUseCase(currentAlbumOrder)
+            source.flowOn(Dispatchers.IO).collectLatest { result ->
+                val data = result.data ?: emptyList()
+                val error = if (result is Resource.Error) result.message ?: "An error occurred" else ""
+                val sorted = currentAlbumOrder.sortAlbums(data.filter { !it.isPinned })
+                _albumsState.emit(AlbumState(error = error, albums = sorted))
+                _pinnedAlbumState.emit(AlbumState(error = error, albums = data.filter { it.isPinned }.sortedBy { it.label }))
+            }
+        }
+    }
+
     private fun updateOrder(mediaOrder: MediaOrder) {
         currentAlbumOrder = mediaOrder
         viewModelScope.launch {
@@ -141,7 +161,9 @@ class AlbumsViewModel @Inject constructor(
 
     private fun getAlbums(mediaOrder: MediaOrder = MediaOrder.Date(OrderType.Descending)) {
         viewModelScope.launch {
-            mediaUseCases.getAlbumsUseCase(mediaOrder).flowOn(Dispatchers.IO).collectLatest { result ->
+            val source = currentMimePattern?.let { mediaUseCases.getAlbumsWithMimeTypeUseCase(it) }
+                ?: mediaUseCases.getAlbumsUseCase(mediaOrder)
+            source.flowOn(Dispatchers.IO).collectLatest { result ->
                 // Result data list
                 val data = result.data ?: emptyList()
                 val error =
